@@ -229,9 +229,12 @@ def _font(size):
     return _font_cache[size]
 
 
-def draw_text(surface, text, pos, size=18, color=(198, 216, 232), anchor="topleft"):
-    """Draw a line of text.  anchor can be 'topleft', 'center', 'midtop', etc."""
+def draw_text(surface, text, pos, size=18, color=(198, 216, 232), anchor="topleft", alpha=255):
+    """Draw a line of text.  anchor can be 'topleft', 'center', 'midtop', etc.
+    alpha is how solid it is, 255 (fully) down to 0 (invisible); use it to fade."""
     img = _font(size).render(str(text), True, color)
+    if alpha < 255:
+        img.set_alpha(max(0, int(alpha)))
     rect = img.get_rect()
     setattr(rect, anchor, (int(pos[0]), int(pos[1])))
     surface.blit(img, rect)
@@ -280,12 +283,13 @@ def _hud_surface():
     return _state.hud_surface
 
 
-def draw_hud_text(text, pos, size=16, color=(198, 216, 232), anchor="topleft"):
+def draw_hud_text(text, pos, size=16, color=(198, 216, 232), anchor="topleft", alpha=255):
     """Draw a line of dashboard text that stays visible no matter how dark or
     deep you are - like an instrument on the cockpit panel, not a light shining
     into the water. Use this instead of draw_text for status readouts inside
-    frame(); use draw_text for anything that should be hidden by the dark."""
-    draw_text(_hud_surface(), text, pos, size=size, color=color, anchor=anchor)
+    frame(); use draw_text for anything that should be hidden by the dark.
+    alpha (255 down to 0) fades the text in or out."""
+    draw_text(_hud_surface(), text, pos, size=size, color=color, anchor=anchor, alpha=alpha)
 
 
 def world_y_to_screen(sub, world_depth):
