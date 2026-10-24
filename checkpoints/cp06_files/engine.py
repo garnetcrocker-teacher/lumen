@@ -315,7 +315,7 @@ def _distance_to_base_edge(sub):
 
 
 def depth_zone_name(depth):
-    """Rough name for the water at this depth (you build the real version in Module 9)."""
+    """Rough name for the water at this depth."""
     if depth < 200:
         return "SUNLIT"
     if depth < 1000:

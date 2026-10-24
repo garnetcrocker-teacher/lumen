@@ -1,0 +1,566 @@
+"""
+LUMEN - Checkpoint 8
+Module 8: More About Strings
+
+    Run the game:      python main.py      (press ESC or close the window to quit)
+    Check your work:    python check.py
+
+Your job this week is the five functions in the YOUR CODE section below:
+clean_name, make_dive_id, parse_dive_id, unwrap_transmission,
+decode_transmission. The def lines and docstrings are already written;
+fill in each body.
+
+Every dive now gets an ID, like NR-0007: the pilot's initials, a hyphen,
+and the dive number padded to four digits. Pilots type their names every
+which way, so clean_name tidies one up first. parse_dive_id reads an ID
+back apart again. The top right of the screen shows the ID, and it turns
+red if your functions can't read their own work.
+
+The surface also radios the sub as it gets deeper. Each message arrives
+in a packet that looks like >>KHOOR<<, with the words scrambled by
+shifting every letter along the alphabet. unwrap_transmission strips the
+packet markers off, and decode_transmission unscrambles the letters. The
+message shows at the bottom of the screen. If it looks like nonsense,
+your decoder isn't done yet.
+
+frame() is provided and new this week. It calls your functions for you.
+
+Checkpoints 2 through 7 are carried into the bottom of this file as
+reference versions: Checkpoint 7's six functions (spawn_creatures,
+distance_to_creature, update_creatures, cull_creatures, sonar_contacts,
+draw_creatures), Checkpoint 6's three (save_dive_log, load_dive_stats,
+save_best_dive), Checkpoint 5's four (format_distance, distance_to_base,
+draw_dashboard, handle_controls), Checkpoint 4's four (read_valid_depth,
+countdown_to_dive, draw_depth_ticks, draw_sonar_rings), Checkpoint 3's
+five (clamp_battery, hull_status, oxygen_state, can_descend,
+overall_alert), and Checkpoint 2's intake inside
+`if __name__ == "__main__":`. If you did those checkpoints, paste your
+own versions in over them.
+
+Controls once it runs: DOWN dive, UP rise, LEFT/RIGHT drift sideways,
+L toggle light.
+"""
+
+import os
+import random
+
+import engine
+
+DESCENT_RATE = 20.0
+
+OK_COLOR = (90, 200, 150)
+CAUTION_COLOR = (230, 190, 90)
+BREACH_COLOR = (230, 90, 80)
+
+TICK_STEP = 100
+TICK_MAX = 2000
+
+SONAR_RANGE_MAX = 480
+SWEEP_SECONDS = 16.0
+PULSE_COUNT = 4
+
+DIVE_COUNTDOWN = 5
+BEEP_FREQ = 440
+BEEP_MS = 150
+URGENT_THRESHOLD = 3
+URGENT_FREQ = 660
+DIVE_FREQ = 220
+DIVE_MS = 400
+
+DIVE_LOG_PATH = "dive_log.csv"
+DIVE_LOG_HEADER = "pilot,depth,outcome"
+BEST_PATH = "best_dive.txt"
+
+CREATURE_TARGET = 6              # how many creatures the game keeps near you
+SPAWN_MIN_DX = 130.0             # new creatures start this far to the side (meters)...
+SPAWN_MAX_DX = 240.0             # ...up to this far
+SPAWN_DEPTH_SPREAD = 120.0       # and up to this far above or below you (meters)
+MIN_CREATURE_DEPTH = 30.0        # but never shallower than this
+MAX_CREATURE_SPEED = 6.0         # meters per second, either direction
+CULL_DISTANCE = 300.0            # creatures farther than this are dropped (meters)
+SONAR_RANGE_M = SONAR_RANGE_MAX / engine.PIXELS_PER_METER   # sonar reach at full power (meters)
+
+creatures = []                   # a list of (x, depth, speed) tuples
+
+ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+# Radio messages from the surface: (depth in meters, shift, packet). A message
+# shows once you pass its depth, and each one is scrambled with its own shift.
+TRANSMISSIONS = [
+    (50, 3, ">>ZHOFRPH WR WKH GHHS. OHW BRXU OLJKW JXLGH BRX.<<"),
+    (150, 5, ">>YMJ HWJFYZWJX MJWJ FWJ HZWNTZX, STY MZSLWD.<<"),
+    (300, 7, ">>KLWAO 300. JHU FVB OLHY BZ? YLWLHA, JHU FVB"),
+    (450, 4, ">>WSREV MW TMGOMRK YT WSQIXLMRK ZIVC PEVKI.<<"),
+    (700, 9, ">>CDAW XOO HXDA URPQC. RC TWXFB FQNAN HXD JAN.<<"),
+    (1000, 2, ">>PQ QPG JCU GXGT DGGP VJKU FGGR. MGGR IQKPI.<<"),
+]
+
+dive_id = None                   # this dive's ID, made on the first frame
+comms_index = -1                 # which transmission is showing
+comms_text = ""                  # that transmission, decoded
+
+# --- BEGIN YOUR CODE (Checkpoint 8) -----------------------------------------
+
+def clean_name(raw):
+    """Tidy up a pilot name that was typed any which way. Remove the spaces at
+    both ends, squeeze any run of spaces or tabs between words down to one
+    space, and capitalize every word: the first letter upper case and the
+    rest lower case. "  nova   RAE " becomes "Nova Rae".
+
+    If the name is empty or only spaces, return "Unknown".
+
+    A string can't be changed in place, so build the answer up as a new
+    string. There is a method that splits text at whitespace and drops the
+    extra spaces for you. Use an index for the first letter and a slice
+    for the rest.
+    """
+    return ""
+
+
+def make_dive_id(name, number):
+    """Build a dive ID from a clean pilot name and a dive number. The ID is
+    the first letter of every word in the name, in upper case, then a
+    hyphen, then the number padded with zeros to four digits.
+    ("Nova Rae", 7) gives "NR-0007" and ("Kai", 42) gives "K-0042".
+
+    The number is an int. An f-string format specifier can pad with
+    zeros to a width, the same family as the :.2f you already use.
+    """
+    return ""
+
+
+def parse_dive_id(dive_id):
+    """Read a dive ID back apart. Return a tuple (initials, number): the
+    letters as a string and the dive number as an int, so "NR-0007" gives
+    ("NR", 7).
+
+    A valid ID is one or more upper case letters, a hyphen, and exactly
+    four digits. Anything else (no hyphen, the wrong number of digits,
+    lower case or non-letter initials, an empty string) returns None.
+
+    The last five characters are the hyphen and the digits, so slicing
+    from the end of the string is handy. The testing methods that start
+    with is (isalpha, isupper, isdigit) check what a piece is made of.
+    """
+    return ("", 0)
+
+
+def unwrap_transmission(packet):
+    """Take the markers off a radio packet. A good packet starts with >>
+    and ends with <<, and the message is everything between them:
+    ">>KHOOR<<" gives "KHOOR". Keep everything in between exactly as it
+    is, even if it has more < or > characters.
+
+    A packet that doesn't start with >> or doesn't end with << was
+    damaged on the way down. Return None for those.
+
+    Two string methods test the start and the end of a string for you.
+    """
+    return ""
+
+
+def decode_transmission(message, shift):
+    """Unscramble a message. The sender moved every letter forward along the
+    alphabet by `shift` places (0 to 25), wrapping from Z back around to A.
+    Move each letter back by `shift` places to undo it, so with a shift of
+    3, "KHOOR" becomes "HELLO" and "ABC" becomes "XYZ".
+
+    Keep each letter's case. Anything that isn't a letter (spaces, digits,
+    punctuation) stays as it is. Return the decoded message.
+
+    ALPHABET is the 26 capital letters. Looking up where a letter sits in
+    it, then wrapping the new position with %, is one way to do the
+    shifting. Build the result one character at a time.
+    """
+    return ""
+
+# --- END YOUR CODE -----------------------------------------------------------
+
+
+def read_transmission(index):
+    """Provided. Turn transmission number `index` into text for the screen."""
+    if index < 0:
+        return ""
+    depth, shift, packet = TRANSMISSIONS[index]
+    body = unwrap_transmission(packet)
+    if body is None:
+        return "SIGNAL LOST"
+    return decode_transmission(body, shift)
+
+
+def latest_transmission(depth):
+    """Provided. The number of the deepest transmission this depth has
+    reached, or -1 if none yet."""
+    latest = -1
+    for i in range(len(TRANSMISSIONS)):
+        if depth >= TRANSMISSIONS[i][0]:
+            latest = i
+    return latest
+
+
+def frame(sub, screen):
+    """The engine calls this ~60 times a second. New this week, and nothing
+    to change here."""
+    global creatures, dive_id, comms_index, comms_text
+    update_creatures(creatures, engine.dt())
+    creatures = cull_creatures(sub, creatures)
+    if len(creatures) < CREATURE_TARGET:
+        creatures = creatures + spawn_creatures(sub, CREATURE_TARGET - len(creatures))
+    draw_creatures(screen, sub, creatures)
+
+    draw_sonar_rings(screen, sub)
+    draw_depth_ticks(screen, sub)
+
+    hull = hull_status(sub.depth, sub.rated_depth)
+    oxy = oxygen_state(sub.oxygen)
+    alert = overall_alert(hull, oxy)
+
+    draw_dashboard(screen, sub, alert)
+
+    contacts = sonar_contacts(sub, creatures)
+    contact_text = f"CONTACTS: {len(contacts)}"
+    if len(contacts) > 0:
+        contact_text += "   NEAREST: " + format_distance(contacts[0])
+    engine.draw_hud_text(contact_text, (engine.WIDTH // 2, 104), size=13,
+                         anchor="midtop", color=(120, 140, 155))
+
+    if dive_id is None:
+        dive_number = load_dive_stats()[0] + 1
+        dive_id = make_dive_id(clean_name(sub.pilot), dive_number)
+    if parse_dive_id(dive_id) is None:
+        id_text, id_color = "DIVE ID ERROR", BREACH_COLOR
+    else:
+        id_text, id_color = "DIVE " + dive_id, (150, 165, 178)
+    engine.draw_hud_text(id_text, (engine.WIDTH - 16, 34), size=13,
+                         anchor="topright", color=id_color)
+
+    index = latest_transmission(sub.depth)
+    if index != comms_index:
+        comms_index = index
+        comms_text = read_transmission(index)
+    if comms_text != "":
+        engine.draw_hud_text("SURFACE: " + comms_text,
+                             (engine.WIDTH // 2, engine.HEIGHT - 56), size=14,
+                             anchor="midtop", color=(130, 200, 220))
+
+    handle_controls(sub)
+
+
+# ============ CHECKPOINT 7 (carried over) - reference versions =============
+#  Your six functions from Checkpoint 7. Working reference versions, so the
+#  game runs - replace any of them with your own if you have them.
+# =============================================================================
+
+def spawn_creatures(sub, count):
+    new_creatures = []
+    for i in range(count):
+        side = random.choice((-1, 1))
+        x = sub.x + side * random.uniform(SPAWN_MIN_DX, SPAWN_MAX_DX)
+        depth = random.uniform(sub.depth - SPAWN_DEPTH_SPREAD,
+                               sub.depth + SPAWN_DEPTH_SPREAD)
+        depth = max(depth, MIN_CREATURE_DEPTH)
+        speed = random.uniform(-MAX_CREATURE_SPEED, MAX_CREATURE_SPEED)
+        new_creatures.append((x, depth, speed))
+    return new_creatures
+
+
+def distance_to_creature(sub, creature):
+    x, depth, speed = creature
+    dx = x - sub.x
+    dy = depth - sub.depth
+    return (dx ** 2 + dy ** 2) ** 0.5
+
+
+def update_creatures(creatures, seconds):
+    for i in range(len(creatures)):
+        x, depth, speed = creatures[i]
+        creatures[i] = (x + speed * seconds, depth, speed)
+
+
+def cull_creatures(sub, creatures):
+    keepers = []
+    for creature in creatures:
+        if distance_to_creature(sub, creature) <= CULL_DISTANCE:
+            keepers.append(creature)
+    return keepers
+
+
+def sonar_contacts(sub, creatures):
+    sonar_range = SONAR_RANGE_M * sub.power / 100
+    distances = []
+    for creature in creatures:
+        d = distance_to_creature(sub, creature)
+        if d <= sonar_range:
+            distances.append(d)
+    distances.sort()
+    return distances
+
+
+def draw_creatures(screen, sub, creatures):
+    for creature in creatures:
+        x, depth, speed = creature
+        pos = (engine.world_x_to_screen(sub, x), engine.world_y_to_screen(sub, depth))
+        if speed >= 0:
+            facing = 1
+        else:
+            facing = -1
+        engine.draw_creature(screen, pos, facing)
+
+# ============ end Checkpoint 7 ==============================================
+
+
+# ============ CHECKPOINT 6 (carried over) - reference versions =============
+#  Your three functions from Checkpoint 6. Working reference versions, so the
+#  game runs - replace any of them with your own if you have them.
+# =============================================================================
+
+def save_dive_log(pilot, depth, alive, path=DIVE_LOG_PATH):
+    is_new = not os.path.exists(path)
+    outcome = "SURVIVED" if alive else "LOST"
+    with open(path, "a") as f:
+        if is_new:
+            f.write(DIVE_LOG_HEADER + "\n")
+        f.write(f"{pilot},{depth},{outcome}\n")
+
+
+def load_dive_stats(path=DIVE_LOG_PATH):
+    try:
+        with open(path, "r") as f:
+            lines = f.readlines()
+    except FileNotFoundError:
+        return 0, 0.0, 0.0, 0.0
+
+    count = 0
+    total = 0.0
+    minimum = None
+    maximum = None
+    for line in lines[1:]:
+        fields = line.strip().split(",")
+        try:
+            depth = float(fields[1])
+        except ValueError:
+            continue
+        count += 1
+        total += depth
+        if minimum is None or depth < minimum:
+            minimum = depth
+        if maximum is None or depth > maximum:
+            maximum = depth
+
+    if count == 0:
+        return 0, 0.0, 0.0, 0.0
+    return count, total / count, minimum, maximum
+
+
+def save_best_dive(pilot, depth, alive, path=BEST_PATH):
+    if not alive:
+        return
+
+    try:
+        with open(path, "r") as f:
+            lines = f.readlines()
+        current_best = float(lines[1].split()[1])
+    except FileNotFoundError:
+        current_best = None
+
+    if current_best is None or depth > current_best:
+        with open(path, "w") as f:
+            f.write(f"Pilot: {pilot}\n")
+            f.write(f"Depth: {depth} m\n")
+
+# ============ end Checkpoint 6 ==============================================
+
+
+# ============ CHECKPOINT 5 (carried over) - reference versions =============
+#  Your four functions from Checkpoint 5. Working reference versions, so the
+#  game runs - replace any of them with your own if you have them.
+# =============================================================================
+
+def format_distance(meters):
+    if meters < 1000:
+        return f"{meters:.0f} m"
+    else:
+        return f"{meters / 1000:.1f} km"
+
+
+def distance_to_base(sub):
+    dx = sub.x - sub.base_x
+    dy = sub.depth - sub.base_depth
+    distance = (dx ** 2 + dy ** 2) ** 0.5
+    edge_m = distance - sub.base_radius
+    if edge_m <= 0:
+        return "IN RANGE"
+    return format_distance(edge_m)
+
+
+def draw_dashboard(screen, sub, alert):
+    engine.draw_hull_status(screen, hull_status(sub.depth, sub.rated_depth))
+    engine.draw_hud_text("O2: " + oxygen_state(sub.oxygen), (engine.WIDTH // 2, 46),
+                         size=15, anchor="midtop", color=(150, 190, 210))
+    if alert == "DANGER":
+        color = (230, 90, 80)
+    elif alert == "WARNING":
+        color = (230, 190, 90)
+    else:
+        color = (90, 200, 150)
+    engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
+                         anchor="midtop", color=color)
+    engine.draw_hud_text("DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit",
+                         (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
+    engine.draw_hud_text("DRIFTED: " + format_distance(sub.total_drift),
+                         (engine.WIDTH - 16, engine.HEIGHT - 26), size=13,
+                         anchor="topright", color=(120, 140, 155))
+    engine.draw_hud_text("BASE: " + distance_to_base(sub),
+                         (engine.WIDTH // 2, 86), size=13,
+                         anchor="midtop", color=(120, 140, 155))
+
+
+def handle_controls(sub):
+    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+        sub.descending = True
+    if engine.key_down("UP"):
+        sub.ascending = True
+    if engine.key_down("LEFT"):
+        sub.moving_left = True
+    if engine.key_down("RIGHT"):
+        sub.moving_right = True
+    if engine.key_pressed("L"):
+        sub.light_on = not sub.light_on
+
+# ============ end Checkpoint 5 ==============================================
+
+
+# ============ CHECKPOINT 4 (carried over) - reference versions =============
+#  Your four functions from Checkpoint 4. Working reference versions, so the
+#  game runs - replace any of them with your own if you have them.
+# =============================================================================
+
+def read_valid_depth():
+    depth = int(input("Target depth (m): "))
+    while depth < 1 or depth > 6000:
+        print("Out of range - enter 1 to 6000.")
+        depth = int(input("Target depth (m): "))
+    return depth
+
+
+def countdown_to_dive(seconds):
+    while seconds > 0:
+        print(f"T-minus {seconds}...")
+        if seconds <= URGENT_THRESHOLD:
+            engine.play_tone(URGENT_FREQ, BEEP_MS)
+        else:
+            engine.play_tone(BEEP_FREQ, BEEP_MS)
+        engine.wait(1)
+        seconds -= 1
+    print("DIVE.")
+    engine.play_tone(DIVE_FREQ, DIVE_MS)
+
+
+def draw_depth_ticks(screen, sub):
+    for d in range(0, TICK_MAX + 1, TICK_STEP):
+        status = hull_status(d, sub.rated_depth)
+        if status == "OK":
+            color = OK_COLOR
+        elif status == "CAUTION":
+            color = CAUTION_COLOR
+        else:
+            color = BREACH_COLOR
+        y = engine.world_y_to_screen(sub, d)
+        engine.draw_tick(screen, y, d, color)
+
+
+def draw_sonar_rings(screen, sub):
+    sonar_range = sub.power * (SONAR_RANGE_MAX / 100)
+    for i in range(PULSE_COUNT):
+        offset = i / PULSE_COUNT
+        fraction = (engine.now() / SWEEP_SECONDS + offset) % 1.0
+        radius = fraction * SONAR_RANGE_MAX
+        if radius <= sonar_range:
+            engine.draw_ring(screen, (engine.WIDTH // 2, engine.SUB_SCREEN_Y), radius)
+
+# ============ end Checkpoint 4 ==============================================
+
+
+# ============ CHECKPOINT 3 (carried over) - reference versions =============
+#  Your five functions from Checkpoint 3. Working reference versions, so the
+#  game runs - replace any of them with your own if you have them.
+# =============================================================================
+
+def clamp_battery(battery_pct):
+    if battery_pct > 100:
+        return 100
+    return battery_pct
+
+
+def hull_status(depth_m, rated_m):
+    if depth_m < rated_m:
+        return "OK"
+    elif depth_m < 1.5 * rated_m:
+        return "CAUTION"
+    else:
+        return "BREACH"
+
+
+def oxygen_state(oxygen_pct):
+    if oxygen_pct > 50:
+        return "GOOD"
+    elif oxygen_pct > 15:
+        return "LOW"
+    else:
+        return "CRITICAL"
+
+
+def can_descend(ballast_kg, power_pct, hull_pct):
+    return ballast_kg > 0 and power_pct > 0 and hull_pct > 0
+
+
+def overall_alert(hull_label, oxygen_label):
+    if hull_label == "BREACH" or oxygen_label == "CRITICAL":
+        return "DANGER"
+    elif hull_label == "CAUTION" or oxygen_label == "LOW":
+        return "WARNING"
+    else:
+        return "SAFE"
+
+# ============ end Checkpoint 3 ==============================================
+
+
+# ============ CHECKPOINT 2 (carried over) - reference version ==============
+#  Your pre-dive intake from Checkpoint 2. Working reference version, so the
+#  game runs - replace it with your own if you have it.
+# =============================================================================
+if __name__ == "__main__":
+    count, average, minimum, maximum = load_dive_stats()
+
+    print("=" * 40)
+    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("=" * 40)
+    if count > 0:
+        print(f"{count} dive(s) logged - best {maximum:.1f} m, "
+              f"average {average:.1f} m, shallowest {minimum:.1f} m.")
+    else:
+        print("No dives logged yet - this will be the first.")
+    print()
+
+    pilot = input("Pilot name: ")
+    target_depth = read_valid_depth()
+    ballast_kg = float(input("Ballast (kg): "))
+    battery_pct = clamp_battery(float(input("Battery (%): ")))
+    descent_seconds = target_depth / DESCENT_RATE
+
+    print()
+    print("--- DIVE PLAN ---")
+    print("Pilot:         ", pilot)
+    print("Target depth:  ", target_depth, "m")
+    print("Ballast:       ", ballast_kg, "kg")
+    print("Battery:       ", battery_pct, "%")
+    print(f"Descent time:   {descent_seconds:.1f} s")
+
+    engine.save_diveplan(pilot, target_depth, ballast_kg, battery_pct)
+    # ============ end Checkpoint 2 ============
+
+    print()
+    countdown_to_dive(DIVE_COUNTDOWN)
+    sub = engine.run(frame)      # launch the dive with the plan you just entered
+    save_dive_log(pilot, sub.depth, sub.alive)
+    save_best_dive(pilot, sub.depth, sub.alive)

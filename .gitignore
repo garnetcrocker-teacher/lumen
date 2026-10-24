@@ -28,3 +28,6 @@ Student_Grading/
 .idea/
 .DS_Store
 Thumbs.db
+
+# saved progress the game writes
+field_guide.dat

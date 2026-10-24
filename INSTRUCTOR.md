@@ -142,8 +142,8 @@ proctored module tests.
 | **cp05_functions** | Sep 24, 29, Oct 1 | 5 - Functions | `frame()`'s two real jobs (drawing the dashboard, reading the keyboard) split into two void functions students name and write entirely themselves - no `def` line given, unlike every other checkpoint. `handle_controls()` also gains unbounded sideways movement (`LEFT`/`RIGHT` -> `sub.moving_left`/`sub.moving_right`, two more flags in the exact shape of the existing ones) - genuinely new, not copyable from cp04. Two more functions are value-returning: `format_distance(meters)` turns the engine's new `sub.total_drift` odometer into "340 m"/"1.2 km", and `distance_to_base(sub)` computes the real straight-line distance to the edge of a circular recharge base itself (`dx`/`dy`/sqrt/subtract radius - depth counts, not just sideways position; the base refills O2/power instead of draining them while the sub sits inside it) and turns that into "340 m"/"IN RANGE" by calling `format_distance` internally - both called from inside `draw_dashboard()`, so students see a void function calling value-returning ones of their own, one of which calls another | key-handling side effects incl. the `can_descend` gate and the new drift flags; exact draw calls (text/position/size/color) with no extras or omissions, checked across all three alert levels; `format_distance()`'s and `distance_to_base()`'s formatting branches each checked directly |
 | **cp06_files** | Oct 6, 8 | 6 - Files & Exceptions | Back to Module-4-style `def` line + docstring + placeholder body (`pass`/`return 0, 0.0, 0.0, 0.0`) - cp05's bare-comment "write your own def line" was specific to a module about defining functions, not a new permanent style. Three functions: `save_dive_log(pilot, depth, alive, path)` appends one CSV row per dive (`pilot,depth,outcome`) to `dive_log.csv`, writing a header first if the file doesn't exist yet (`os.path.exists`, not an exception - append mode never raises `FileNotFoundError`); `load_dive_stats(path)` reads that same log back and returns `(count, average, minimum, maximum)` as a 4-tuple, wrapping the read in `try`/`except FileNotFoundError` for a fresh install and each row's depth conversion in its own `try`/`except ValueError` to skip a corrupted line instead of crashing; `save_best_dive(pilot, depth, alive, path)` reads a *second* file, `best_dive.txt`, wrapping that read in `try`/`except FileNotFoundError` too, and only overwrites it - in write mode (`"w"`) - when this dive is both `alive` and deeper than whatever depth it just read back out. Most dives leave the file untouched, so this is a read-compare-then-maybe-write, a genuinely different shape from `save_dive_log`'s unconditional append. All three are called from provided (not student-written) intake/post-dive wiring; `engine.run()` returns the final `sub` so `main.py` can log how the dive ended | header written exactly once, never duplicated on later calls; correct `SURVIVED`/`LOST` outcome; `load_dive_stats()`'s count/average/min/max all checked against several out-of-order logged depths, not just the first or last row, plus `(0, 0.0, 0.0, 0.0)` on a missing file and a corrupted row skipped without crashing; `save_best_dive()` checked to set the record on the first survived dive, leave it alone against both a shallower survived dive and a deeper *unsurvived* one, and overwrite it only when a later dive is both alive and deeper |
 | **cp07_lists** | Oct 15, 20, 22 | 7 - Lists & Tuples | `def` line + docstring + placeholder body again. Creatures are `(x, depth, speed)` tuples in one provided `creatures` list. Six functions: `spawn_creatures(sub, count)` builds a list with `append` and the `random` module; `distance_to_creature(sub, creature)` indexes or unpacks a tuple and redoes the Pythagorean distance, called from two other functions; `update_creatures(creatures, seconds)` loops by index and rebuilds each tuple in place, since tuples are immutable; `cull_creatures(sub, creatures)` filters into a new list (no remove-while-iterating); `sonar_contacts(sub, creatures)` filters by a power-scaled range, then sorts; `draw_creatures(screen, sub, creatures)` loops, unpacks, and finally uses `world_x_to_screen`, with `facing` from the sign of the speed. `frame()` is provided and runs update/cull/spawn around the sub, so the endless world keeps a small crowd near the player | 22 checks: spawn count, tuple shape, bounds on both sides of `sub.x`, depth floor, speed range, randomness; distance in every direction; in-place update; cull by straight-line distance incl. runs of far creatures; sonar sorted, power-scaled, depth counted; draw position, screen argument, and facing |
-| **cp08_strings** | Oct 27 | 8 - More About Strings | Species-code builder `f"{p}-{n:04d}"`; parse a scanned code back with slicing/`split`; normalize names; reverse/shift decode puzzle | code format; round-trip parse; decode returns expected string |
-| **cp09_dicts** | Oct 29, Nov 3 | 9 - Dictionaries & Sets | `CATALOG = {code: {...}}`; `discovered = set()`; score = sum of points; `DEPTH_ZONES` lookup; achievements set | no double-scoring; catalog counts; zone lookup by depth |
+| **cp08_strings** | Oct 27 | 8 - More About Strings | `def` + docstring + placeholder again. Five functions behind two game features. Dive IDs: `clean_name(raw)` tidies a typed pilot name (strip, collapse whitespace, capitalize each word with an index and a slice, `"Unknown"` if blank), `make_dive_id(name, number)` builds `NR-0007` (initials, hyphen, zero-padded f-string), `parse_dive_id(dive_id)` reads it back as `(initials, int)` or `None` using negative slices and `isalpha`/`isupper`/`isdigit`. Surface transmissions: `unwrap_transmission(packet)` strips `>>...<<` with `startswith`/`endswith` and a slice (`None` if damaged), `decode_transmission(message, shift)` is a Caesar shift back using a loop over the string, `find`, `%`, and case handling. `frame()` shows `DIVE NR-0007` top right (red `DIVE ID ERROR` if the student's own functions disagree) and the decoded radio message at the bottom, so a wrong decoder shows as gibberish. One packet is damaged on purpose to show `SIGNAL LOST` | 22 checks: name cleanup cases, ID format/padding/initials, parse valid/invalid shapes and characters and round trip, unwrap valid/damaged/inner `<>`, decode basic/wraparound/case/non-letters/shift 0 |
+| **cp09_dicts** | Oct 29, Nov 3 | 9 - Dictionaries & Sets | `def` + docstring + placeholder again. A field guide: provided `CATALOG` (code -> `{name, points, low, high}`), a `discovered` set, and `field_guide.dat`. Six functions: `species_for_depth(depth)` loops a nested dict for the band holding the depth; `census(creatures)` counts species into a dict; `scan_creatures(sub, creatures, discovered)` finds species within `SCAN_RANGE_M`, adds new ones to the passed-in set and returns them sorted; `collection_score(discovered)` sums points through the dict; `save_field_guide`/`load_field_guide` use `pickle` in binary mode, with an empty set when the file is missing. `frame()` shows the guide count and value on the left, a NEARBY census line, and a banner when a species is found | 20 checks: band edges, census counts with no zero entries, scan range/dedupe/sorted/mutates the set, scores, real pickle file, round trip, missing file, overwrite |
 | **cp10_classes** | Nov 5, 10, 12 | 10 - Classes & OOP | `class Creature` (`__init__`, `update`, `draw`, `distance_to`); `class Submarine`; convert list-of-dicts -> list-of-objects | objects constructed; methods return/behave correctly |
 | **cp11_inheritance** | Nov 17 | 11 - Inheritance | `Jellyfish`, `Anglerfish`, `Leviathan` subclasses; override `update`/`draw`; `super().__init__` | subclass behavior differs; `isinstance` checks; base still works |
 | **cp12_recursion** | Nov 19 | 12 - Recursion | Recursive trench generator (shrinking depth budget) OR recursive sonar flood-fill of a cavern | base case terminates; bounded depth; output shape correct |
@@ -527,12 +527,14 @@ writing signatures.
 A creature is a `(x, depth, speed)` tuple in one provided list. Tuples are
 immutable, which is the point: `update_creatures` can't do `c[0] += ...`, so
 students loop by index and store a rebuilt tuple back. Roadmap for the same
-creatures: cp09 turns each tuple into a dict with a `kind`, so a lookup picks
-its appearance and sonar reading; cp10 makes `Creature` a class with its own
-`update`/`draw`/`distance_to`; cp11 adds subclasses (Jellyfish, Anglerfish,
-Leviathan) that override `draw` and `update`. Every creature currently looks the
-same because `engine.draw_creature(surface, pos, facing)` has one appearance;
-it will gain a `kind` or style argument when cp09/cp10 need it.
+creatures: cp09 does not change the tuple (that would break pasting last week's
+code in), it derives a species from the creature's depth through a `CATALOG`
+dict; cp10 makes `Creature` a class with its own `update`/`draw`/`distance_to`
+and a `kind` taken from that same depth lookup; cp11 adds subclasses (Jellyfish
+`JLY`, Anglerfish `ANG`, Leviathan `LEV`) that override `draw` and `update`.
+Every creature currently looks the same because `engine.draw_creature(surface,
+pos, facing)` has one appearance; it will gain a `kind` or style argument when
+cp10/cp11 need it.
 
 The world is endless, so there is no fixed population. Provided `frame()` keeps
 a crowd of `CREATURE_TARGET` near the sub: update, cull the far ones, top up
@@ -576,6 +578,91 @@ Verified: solution 22/22, blank stub 0/22, the ten mutants above all caught, the
 untouched stub `main.py` runs 120 frames in the real loop without crashing, and
 the solution flies a 60 s real-loop run (dummy video driver) with creatures
 spawning, drifting, being culled, and the CONTACTS line updating.
+
+### Dive IDs and transmissions (`clean_name`/`make_dive_id`/`parse_dive_id`/`unwrap_transmission`/`decode_transmission`) - cp08's design
+
+Short chapter, so five small functions rather than six, and no new engine code.
+`def` lines and docstrings are given with Tier 2 hints: name the tool (a method
+that splits at whitespace, `startswith`/`endswith`, negative slices) and never
+the line. Two features, both visible from provided `frame()` so nothing needs
+pasting back after a student replaces an earlier section (the cp06 lesson: lines
+added to the cp02 intake got lost when students pasted over it):
+
+- A dive ID (`NR-0007`) built from the cleaned pilot name and the next dive
+  number (`load_dive_stats()[0] + 1`, read once on the first frame), shown top
+  right under the engine's own PILOT line. The engine prints the name as typed,
+  so a messy `  nova   RAE ` visibly differs from the clean ID. `parse_dive_id` is
+  the round trip: `frame()` runs the ID through it and turns the text red with
+  `DIVE ID ERROR` when the student's own two functions disagree.
+- Radio transmissions at fixed depths. Each is a `(depth, shift, packet)` tuple
+  in `TRANSMISSIONS`, encoded once with a throwaway script using a different
+  shift each, wrapped in `>>...<<`. The decoded text shows at the bottom. A
+  wrong decoder shows gibberish, so progress is visible without running
+  `check.py`. The 300 m packet is missing its `<<` on purpose so students see
+  `SIGNAL LOST` and a reason for `unwrap_transmission` to return `None`. The
+  messages foreshadow the Leviathan.
+
+Gaddis ch. 8 covers indexing, slicing (including negative), the `is` tests,
+`startswith`/`endswith`/`find`/`replace`, `upper`/`lower`/`strip`, and `split`.
+It does not cover `capitalize`, `title`, `join`, `ord`, or `chr`, so none of
+those are needed: capitalizing a word is an index plus a slice, and the shift
+uses `ALPHABET.find`. `:04d` is the one format specifier from outside the
+chapter, and the docstring points at it as the same family as `:.2f`.
+
+Checks (22) use `attempt()` per assertion. Placeholders are chosen so the blank
+stub scores 0/22 (`parse_dive_id` returns `("", 0)`, not `None`, and the other
+placeholders return `""`), and every positive case is paired with something the
+stub cannot satisfy. Eighteen mutants were run (no lowercasing, title only first
+word, blank name returns empty, no padding, first word only, lowercase initials,
+number left a string, missing upper/digit/hyphen checks, length guard, start-only
+and end-only unwrap, `strip("<>")`, forward shift, no wraparound, case dropped,
+non-letters dropped). Three survived at first and the tests were tightened (a
+lower case name for `make_dive_id`, 4-character strings for `parse_dive_id`, and
+a message that starts and ends with `<`/`>` for `unwrap_transmission`), after
+which all were caught. Solution 22/22, stub 0/22, real-loop smoke runs of both
+(dummy video driver) with screenshots.
+
+### The field guide (`species_for_depth`/`census`/`scan_creatures`/`collection_score`/`save_field_guide`/`load_field_guide`) - cp09's design
+
+`def` lines and docstrings given again. The creature stays a `(x, depth, speed)`
+tuple, so cp07's functions still paste in. Species is a pure function of depth:
+`CATALOG` is a dict of dicts (`name`, `points`, `low`, `high`), and a creature
+belongs to the entry whose band holds its depth. Six species: `JLY` 0-150,
+`SQD` 150-350, `ANG` 350-600, `VIP` 600-900, `GUL` 900-1200, `LEV` 1200+. The
+hull is rated for 1000 m and loses integrity past that, so the Leviathan band
+is deliberately beyond the rating: the last species is a gamble, not a stroll.
+The codes line up with cp11's subclasses.
+
+Dictionaries do the lookup (`species_for_depth`, `collection_score`) and the
+counting (`census`, with the add-the-key-first step). Sets do `discovered`:
+`scan_creatures` mutates the set it is handed and returns the new codes sorted,
+which is also the only reliable way to test an unordered set. `pickle` covers
+section 9.3: `save_field_guide`/`load_field_guide` write and read a whole set in
+`"wb"`/`"rb"` mode, so progress persists between runs and the guide fills in
+across dives. A missing file raises `FileNotFoundError`, the cp06 pattern again.
+
+Wiring lives in `frame()`: the set is loaded on the first frame (and replaced
+with an empty set if a placeholder returns something else, so the untouched stub
+still runs), saved whenever a scan finds something, and shown as `FIELD GUIDE
+n / 6`, `GUIDE VALUE`, a `NEARBY` census line, and a four second banner. Saving
+from `frame()` instead of after `engine.run()` keeps it out of the cp02 section
+students paste over.
+
+`check.py` swaps in reference `species_for_depth` and `distance_to_creature` for
+the census and scan tests, so one bug does not fail several checks. It writes
+the pickle file to a temp directory and reads it back with `pickle.load` itself,
+so a text file that merely looks right fails. Twenty checks, eighteen mutants
+caught (inclusive upper edge, exclusive lower edge, returning the entry,
+no increment, zero entries, list instead of dict, wrong range, x-only distance,
+no update, returning all in range, unsorted, rebinding instead of mutating,
+count instead of points, max instead of sum, text instead of pickle, append
+mode, `None` for a missing file, list instead of set). Solution 20/20, stub 0/20,
+and a real-loop run discovered four species, saved the file, and showed the
+banner and HUD lines.
+
+`engine.depth_zone_name` still draws the SUNLIT/TWILIGHT/MIDNIGHT/ABYSSAL label.
+Its docstring used to promise a Module 9 rewrite; that line was removed because
+the species bands, not the zone names, are what cp09 teaches.
 
 ### Sonar - what it's for, and where it's going
 
@@ -758,7 +845,7 @@ every checkpoint, same as `check.py` always has been. No sync rework needed.
 ## Status of this repo
 
 - [x] `engine.py` v1.0 - window, loop, keyboard, ocean/darkness rendering, sub systems sim, HUD (pilot / target-depth line / ballast->dive-rate / power), dive-plan I/O, `draw_tick` (optional color arg from cp04 on), `draw_ring`, `draw_hud_text` (dashboard layer composited on top of the darkness so status readouts never get dimmed - see below), `play_tone`/`wait` (synthesized beeps + pause, from cp04 on - no-ops under `LUMEN_HEADLESS`)
-- [x] `cp02_io`, `cp03_decisions`, `cp04_loops`, `cp05_functions`, `cp06_files`, `cp07_lists` - complete (main + briefing + check + reference solution)
-- [ ] `cp08` - `cp12` - not built yet
+- [x] `cp02_io`, `cp03_decisions`, `cp04_loops`, `cp05_functions`, `cp06_files`, `cp07_lists`, `cp08_strings`, `cp09_dicts` - complete (main + briefing + check + reference solution). cp08 and cp09 are built locally and not yet pushed to Canvas or GitHub
+- [ ] `cp10` - `cp12` - not built yet
 - [ ] `solution/lumen_full.py` - the finished game for playtesting - not built yet
 - [ ] `tools/build_zips.py` - one-command per-checkpoint zip builder - not built yet
