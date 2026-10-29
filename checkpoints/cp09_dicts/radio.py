@@ -11,6 +11,8 @@ the message is shown.
     radio.send(sender, text)          scramble a message and queue it
     radio.send_once(key, sender, text)    ...but only the first time for this key
     radio.send_every(key, seconds, sender, text)   ...at most once per `seconds`
+    radio.alert(key, condition, sender, text, cooldown)   send whenever `condition`
+                                      turns True, again each time it comes back
     radio.sent(key)                   has send_once already sent this key?
     radio.rising(key, condition)      True on the frame `condition` turns True
     radio.chatter(depth, light_on, distance, side)   an occasional random call
@@ -114,7 +116,7 @@ def sent(key):
 
 def send_once(key, sender, text):
     """Send a message only the first time this key is used."""
-    if key not in _sent_keys:
+    if not sent(key):
         _sent_keys.append(key)
         send(sender, text)
 
@@ -132,6 +134,15 @@ def rising(key, condition):
     was = _last_flag.get(key, False)
     _last_flag[key] = condition
     return condition and not was
+
+
+def alert(key, condition, sender, text, cooldown=30.0):
+    """Send a warning each time `condition` turns True, however often that
+    happens: low oxygen, a recharge at the base, low oxygen again later, and
+    you hear about it again. `cooldown` stops it repeating too quickly if the
+    value flickers back and forth around its limit. Call it every frame."""
+    if rising(key, condition):
+        send_every(key, cooldown, sender, text)
 
 
 def _fill_in(text, depth, distance, side):

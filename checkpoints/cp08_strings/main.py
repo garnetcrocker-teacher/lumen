@@ -208,17 +208,16 @@ def radio_events(sub, creatures, contact_count):
         name = str(clean_name(sub.pilot)).upper()
         radio.send_once("start", "SURFACE",
                         "SURFACE TO LUMEN. " + str(this_dive_id) + " IS CLEAR TO DIVE. GOOD LUCK, " + name + ".")
+    # These warn you every time it happens: if you recharge at the base and your
+    # oxygen runs low again later, you hear about it again.
     oxygen = oxygen_state(sub.oxygen)
-    if oxygen == "LOW":
-        radio.send_once("o2_low", "SURFACE", "OXYGEN IS LOW. HEAD UP WHEN YOU CAN.")
-    if oxygen == "CRITICAL":
-        radio.send_once("o2_critical", "SURFACE", "OXYGEN IS CRITICAL. GO UP NOW.")
-    if hull_status(sub.depth, sub.rated_depth) == "CAUTION":
-        radio.send_once("hull", "SURFACE", "YOU ARE PAST YOUR HULL RATING. EVERY SECOND COSTS YOU.")
-    if sub.power < 20.0:
-        radio.send_once("power", "SURFACE", "BATTERY IS LOW. YOUR LIGHT WILL GO OUT SOON.")
-    if distance_to_base(sub) == "IN RANGE":
-        radio.send_once("base", "SURFACE", "THE RECHARGE BASE IS RIGHT THERE. DOCK AND REFILL.")
+    radio.alert("o2_low", oxygen != "GOOD", "SURFACE", "OXYGEN IS LOW. HEAD UP WHEN YOU CAN.")
+    radio.alert("o2_critical", oxygen == "CRITICAL", "SURFACE", "OXYGEN IS CRITICAL. GO UP NOW.")
+    radio.alert("hull", hull_status(sub.depth, sub.rated_depth) != "OK", "SURFACE",
+                "YOU ARE PAST YOUR HULL RATING. EVERY SECOND COSTS YOU.")
+    radio.alert("power", sub.power < 20.0, "SURFACE", "BATTERY IS LOW. YOUR LIGHT WILL GO OUT SOON.")
+    radio.alert("base", distance_to_base(sub) == "IN RANGE", "SURFACE",
+                "THE RECHARGE BASE IS RIGHT THERE. DOCK AND REFILL.", 90.0)
 
     # things on sonar and in the dark
     new_contact = radio.rising("contact", contact_count > 0)

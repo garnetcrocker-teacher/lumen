@@ -622,9 +622,12 @@ added to the cp02 intake got lost when students pasted over it):
   - things on screen: the first sonar contact after a quiet spell ("SONAR SHOWS A
     CONTACT 107 M TO YOUR RIGHT", using the nearest creature's real distance and
     side), a creature close by while the light is off in the dark, oxygen LOW and
-    CRITICAL, past the hull rating, low battery, entering the recharge base, and a
-    start message that addresses the pilot by `clean_name` and `dive_id`, so a
-    broken student function shows up in the story;
+    CRITICAL, past the hull rating, low battery, entering the recharge base (all
+    through `radio.alert`, which fires each time the condition turns true, so
+    recharging at the base and running low again later warns you again, with a
+    cooldown so a value flickering at its limit does not spam), and a start
+    message (once, `radio.send_once`) that addresses the pilot by `clean_name`
+    and `this_dive_id`, so a broken student function shows up in the story;
   - random chatter every 18 to 35 seconds. The caller is chosen by depth:
     SURFACE (friendly), LANTERN-7 (a research sub that went silent, from 150 m,
     increasingly desperate), and UNKNOWN (from 300 m, more often the deeper you
