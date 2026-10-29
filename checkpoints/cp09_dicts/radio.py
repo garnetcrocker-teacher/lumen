@@ -209,6 +209,21 @@ def show(sender, text):
     global _current, _started
     _current = (sender, text)
     _started = engine.now()
+    _play_sound(sender, text)
+
+
+def _play_sound(sender, text):
+    """A quiet chime when a message arrives. UNKNOWN is a low, uneasy warble:
+    two tones a hair apart that beat against each other."""
+    if text == "SIGNAL LOST":
+        engine.play_tone(220, 140, 0.10)
+    elif sender == "UNKNOWN":
+        engine.play_tone(150, 450, 0.16)
+        engine.play_tone(158, 450, 0.16)
+    elif sender == "LANTERN-7":
+        engine.play_tone(600, 90, 0.10)
+    else:
+        engine.play_tone(880, 80, 0.10)
 
 
 def draw():
@@ -228,6 +243,13 @@ def draw():
     if sender == "UNKNOWN" and random.random() < 0.15:
         fade *= random.uniform(0.3, 0.8)          # it flickers
     alpha = int(255 * fade)
+
+    if sender == "UNKNOWN":
+        # the edges of the screen flicker red while it speaks
+        flicker = random.uniform(0.25, 1.0)
+        if age < 0.4:
+            flicker = 1.0
+        engine.draw_vignette((200, 20, 20), 160 * fade * flicker)
 
     if sender == "UNKNOWN":
         label_color, text_color = (210, 70, 70), (235, 120, 120)

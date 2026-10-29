@@ -3,14 +3,14 @@ Checkpoint 8 auto-check.   Run:  python check.py
 
 Imports the five functions from main.py (clean_name, make_dive_id,
 parse_dive_id, unwrap_transmission, decode_transmission) and exercises them
-directly. No window opens. Paste the final score into Canvas.
+directly, plus a few packets from radio.py. No window opens. Paste the final score into Canvas.
 """
 
 import os
 
 os.environ["LUMEN_HEADLESS"] = "1"
 
-TOTAL_CHECKS = 22
+TOTAL_CHECKS = 23
 
 results = []
 
@@ -173,6 +173,23 @@ def main():
         return got == ["HELLO", ""], f"expected ['HELLO', ''], got {got!r}"
     attempt("decode_transmission with shift 0 changes nothing, and an empty message stays empty",
             t_decode_zero)
+
+    # --- the real radio ----------------------------------------------------------
+    def t_radio():
+        import radio
+        texts = [line[2] for line in radio.SURFACE_LINES + radio.LANTERN_LINES + radio.UNKNOWN_LINES]
+        bad = []
+        for i in range(25):
+            text = texts[i % len(texts)]
+            radio.send("UNKNOWN", text)              # UNKNOWN packets are never damaged
+            sender, shift, packet = radio.next_packet()
+            body = student.unwrap_transmission(packet)
+            decoded = student.decode_transmission(body, shift) if body is not None else None
+            if decoded != text:
+                bad.append((shift, packet, decoded))
+        return not bad, f"packets from radio.py should decode back to the original; first miss {bad[:1]!r}"
+    attempt("unwrap_transmission and decode_transmission read the packets radio.py really sends",
+            t_radio)
 
     _report(sum(results), len(results))
 

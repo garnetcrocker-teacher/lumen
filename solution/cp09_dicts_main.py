@@ -54,7 +54,8 @@ creatures = []                   # a list of (x, depth, speed) tuples
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-dive_id = None                   # this dive's ID, made on the first frame
+this_dive_id = None              # this dive's ID, made on the first frame
+dive_id_ready = False            # True once that has been done
 
 SCAN_RANGE_M = 40.0              # the scanner identifies creatures this close (meters)
 GUIDE_PATH = "field_guide.dat"   # where the set of discovered species is saved
@@ -162,9 +163,9 @@ def radio_events(sub, creatures, contact_count):
 
     # things that happen to you
     if engine.now() > 2.0 and not radio.sent("start"):
-        name = clean_name(sub.pilot).upper()
+        name = str(clean_name(sub.pilot)).upper()
         radio.send_once("start", "SURFACE",
-                        "SURFACE TO LUMEN. " + dive_id + " IS CLEAR TO DIVE. GOOD LUCK, " + name + ".")
+                        "SURFACE TO LUMEN. " + str(this_dive_id) + " IS CLEAR TO DIVE. GOOD LUCK, " + name + ".")
     oxygen = oxygen_state(sub.oxygen)
     if oxygen == "LOW":
         radio.send_once("o2_low", "SURFACE", "OXYGEN IS LOW. HEAD UP WHEN YOU CAN.")
@@ -195,11 +196,10 @@ def radio_events(sub, creatures, contact_count):
 # ============ end Provided: what the radio says, and when ===================
 
 
-
 def frame(sub, screen):
     """The engine calls this ~60 times a second. New this week, and nothing
     to change here."""
-    global creatures, dive_id
+    global creatures, this_dive_id, dive_id_ready
     global discovered, toast_text, toast_until
     update_creatures(creatures, engine.dt())
     creatures = cull_creatures(sub, creatures)
@@ -234,13 +234,16 @@ def frame(sub, screen):
     engine.draw_hud_text(contact_text, (engine.WIDTH // 2, 104), size=13,
                          anchor="midtop", color=(120, 140, 155))
 
-    if dive_id is None:
-        dive_number = load_dive_stats()[0] + 1
-        dive_id = make_dive_id(clean_name(sub.pilot), dive_number)
-    if parse_dive_id(dive_id) is None:
-        id_text, id_color = "DIVE ID ERROR", BREACH_COLOR
+    if not dive_id_ready:
+        pilot_name = clean_name(sub.pilot)
+        if not isinstance(pilot_name, str):
+            pilot_name = ""
+        this_dive_id = make_dive_id(pilot_name, load_dive_stats()[0] + 1)
+        dive_id_ready = True
+    if isinstance(this_dive_id, str) and parse_dive_id(this_dive_id) is not None:
+        id_text, id_color = "DIVE " + this_dive_id, (150, 165, 178)
     else:
-        id_text, id_color = "DIVE " + dive_id, (150, 165, 178)
+        id_text, id_color = "DIVE ID ERROR", BREACH_COLOR
     engine.draw_hud_text(id_text, (engine.WIDTH - 16, 34), size=13,
                          anchor="topright", color=id_color)
 
@@ -256,6 +259,8 @@ def frame(sub, screen):
             text = "SIGNAL LOST"
         else:
             text = decode_transmission(body, shift)
+        if not isinstance(text, str):
+            text = "(your function returned no text)"
         radio.show(sender, text)
     radio.draw()
 

@@ -59,19 +59,20 @@ Keep each letter's case. Anything that isn't a letter (spaces, digits, punctuati
 
 ## Try it
 
-Run `python main.py` and enter a messy name like `  nova   RAE `. The engine's own **PILOT** line still shows the name as typed, but the dive ID below it should read `NR-` followed by the next dive number. A couple of seconds into the dive the surface calls and addresses you by the name and ID your functions built. Keep diving and watch for more: a sonar contact, a message when you turn the light off deep down, oxygen warnings, and random chatter. Not every message comes from the surface. Each one should read as a sentence as it fades in and out. If it is gibberish, work on `decode_transmission`. A packet that shows `SIGNAL LOST` was damaged, which means `unwrap_transmission` returned `None`.
+Run `python main.py` and enter a messy name like `  nova   RAE `. The engine's own **PILOT** line still shows the name as typed, but the dive ID below it should read `NR-` followed by the next dive number. A couple of seconds into the dive the surface calls and addresses you by the name and ID your functions built. Keep diving and watch for more: a sonar contact, a message when you turn the light off deep down, oxygen warnings, and random chatter. Not every message comes from the surface. A chime tells you a message has arrived. Each one should read as a sentence as it fades in and out. Someone who is not friendly makes the edges of the screen flicker red. If it is gibberish, work on `decode_transmission`. A packet that shows `SIGNAL LOST` was damaged, which means `unwrap_transmission` returned `None`.
 
 ---
 
 ## Done when
 
-`python check.py` prints **22 / 22** (100 points). It checks:
+`python check.py` prints **23 / 23** (100 points). It checks:
 
 - `clean_name()` fixes spacing and capitals, handles one-word names, and returns `"Unknown"` for a blank name
 - `make_dive_id()` builds initials, a hyphen, and a zero-padded number
 - `parse_dive_id()` returns `(initials, int)`, rejects badly shaped IDs, and reads back what `make_dive_id()` built
 - `unwrap_transmission()` returns the text between the markers and `None` for a damaged packet
 - `decode_transmission()` shifts letters back, wraps around the alphabet, keeps case, and leaves other characters alone
+- `unwrap_transmission()` and `decode_transmission()` together read the packets `radio.py` really sends, at every shift
 
 Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 
@@ -87,6 +88,7 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - `.startswith(x)` and `.endswith(x)` return `True` or `False`.
 - An f-string can zero-pad an int to a width, the same way `:.2f` formats a decimal.
 - `ALPHABET.find(letter)` gives a letter's position in the alphabet string. `%` wraps a position that falls off either end.
+- A good order: `unwrap_transmission` and `make_dive_id` are the quickest, then `clean_name`, then `decode_transmission` and `parse_dive_id`, which take the most thought.
 - Write one function and run `python check.py` before starting the next. The game shows your progress too: a working `decode_transmission` turns the gibberish at the bottom into a sentence.
 
 ## If you're stuck / joining late

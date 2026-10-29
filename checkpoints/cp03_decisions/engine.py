@@ -292,6 +292,30 @@ def draw_hud_text(text, pos, size=16, color=(198, 216, 232), anchor="topleft", a
     draw_text(_hud_surface(), text, pos, size=size, color=color, anchor=anchor, alpha=alpha)
 
 
+_vignette_cache = {}
+
+
+def draw_vignette(color, alpha):
+    """Tint the edges of the screen, like a warning light. alpha runs from 0
+    (nothing) to 255 (strongest). Drawn on the dashboard layer, so it shows
+    even in total darkness. Call it every frame you want it visible."""
+    a = max(0, min(255, int(alpha)))
+    if a == 0:
+        return
+    key = (int(color[0]), int(color[1]), int(color[2]))
+    img = _vignette_cache.get(key)
+    if img is None:
+        img = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        thickness = 90
+        for i in range(thickness):
+            strength = (1 - i / thickness) ** 2
+            pygame.draw.rect(img, (key[0], key[1], key[2], int(255 * strength)),
+                             (i, i, WIDTH - 2 * i, HEIGHT - 2 * i), 1)
+        _vignette_cache[key] = img
+    img.set_alpha(a)
+    _hud_surface().blit(img, (0, 0))
+
+
 def world_y_to_screen(sub, world_depth):
     """Convert a depth in meters to a y pixel, given where the sub is now."""
     return int(SUB_SCREEN_Y + (world_depth - sub.depth) * PIXELS_PER_METER)
