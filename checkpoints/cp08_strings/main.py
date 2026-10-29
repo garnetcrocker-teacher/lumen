@@ -26,8 +26,9 @@ going out, thin air, how deep you are. If a message looks like nonsense,
 your decoder isn't done yet. Not every caller is friendly, and not every
 packet arrives in one piece.
 
-frame() and the radio code under "Provided: the radio" are new this week.
-They call your functions for you.
+frame() is new this week and calls your functions for you. So does the radio,
+which lives in a new file, radio.py. Don't edit radio.py: main.py tells it
+what to say and when, and your two radio functions read what comes in.
 
 Checkpoints 2 through 7 are carried into the bottom of this file as
 reference versions: Checkpoint 7's six functions (spawn_creatures,
@@ -49,6 +50,7 @@ import os
 import random
 
 import engine
+import radio
 
 DESCENT_RATE = 20.0
 
@@ -88,63 +90,7 @@ creatures = []                   # a list of (x, depth, speed) tuples
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-# The radio. A message fades in, stays for a while, and fades out.
-RADIO_FADE_IN = 1.2              # seconds to fade in
-RADIO_HOLD_BASE = 3.0            # seconds it stays, plus a little more for each character
-RADIO_HOLD_PER_CHAR = 0.07
-RADIO_FADE_OUT = 1.8             # seconds to fade out
-RADIO_QUEUE_MAX = 3              # messages waiting their turn; extra ones are lost
-CHATTER_MIN = 18.0               # random calls come every CHATTER_MIN to CHATTER_MAX seconds
-CHATTER_MAX = 35.0
-DAMAGE_CHANCE = 0.10             # chance a friendly packet arrives damaged
-
-# Lines each caller can say, as (shallowest depth, when, text). "when" is "any",
-# "light_on", "light_off", or "creature" (something is in sonar range).
-# {DEPTH}, {DIST} and {SIDE} are filled in from what is on your screen.
-SURFACE_LINES = [
-    (0, "any", "SURFACE TO LUMEN. YOU ARE LOOKING GOOD ON OUR SIDE."),
-    (0, "any", "THE SEA IS CALM UP HERE. HOW IS IT DOWN THERE?"),
-    (100, "any", "DEPTH {DEPTH} M. KEEP AN EYE ON YOUR OXYGEN."),
-    (150, "light_off", "YOUR LIGHT IS OFF. IS THAT ON PURPOSE?"),
-    (200, "any", "YOUR LIGHT REACHES ABOUT 40 M. SONAR HEARS MUCH FARTHER."),
-    (200, "creature", "WE HAVE A CONTACT {DIST} M TO YOUR {SIDE}. PROBABLY HARMLESS."),
-    (400, "any", "WE LOST YOUR SIGNAL FOR A MOMENT. ARE YOU STILL THERE?"),
-    (600, "any", "NO ONE HAS LOGGED A DIVE THIS DEEP. THIS IS NEW WATER."),
-    (900, "any", "YOUR HULL IS RATED FOR 1000 M. WE HOPE YOU KNOW THAT."),
-    (1100, "any", "PLEASE COME BACK UP, PILOT."),
-]
-LANTERN_LINES = [
-    (150, "any", "THIS IS LANTERN-7. HAS ANYONE SEEN OUR SURFACE BOAT?"),
-    (300, "any", "LANTERN-7 TO ANYONE. WE ARE STILL DOWN HERE. HELLO?"),
-    (300, "light_on", "WE SAW YOUR LIGHT. WE THOUGHT IT WAS A RESCUE."),
-    (500, "any", "DO NOT TRUST THE QUIET PARTS. WE LEARNED THAT TOO LATE."),
-    (600, "creature", "THAT THING {DIST} M {SIDE} OF YOU. WE KNOW IT. IT WATCHES."),
-    (800, "any", "LANTERN-7 HERE. SOMETHING IS KNOCKING ON OUR HULL."),
-    (1000, "any", "IF YOU CAN READ THIS, DO NOT GO DEEPER. PLEASE."),
-]
-UNKNOWN_LINES = [
-    (300, "any", "I CAN HEAR YOUR ENGINE."),
-    (300, "creature", "DO NOT LOOK {SIDE}. NOT YET."),
-    (400, "light_on", "THE LIGHT IS LOVELY. KEEP IT ON."),
-    (400, "light_off", "WHY DID YOU TURN IT OFF? I WAS WATCHING."),
-    (500, "any", "THE SMALL ONES ARE MY EYES."),
-    (600, "creature", "THE ONE {DIST} M {SIDE} IS MY EYE. SAY HELLO."),
-    (800, "any", "I AM SO MUCH LARGER THAN THEY TOLD YOU."),
-    (1000, "any", "{DEPTH} METERS. NOT MUCH FARTHER NOW."),
-    (1200, "any", "I AM BELOW YOU."),
-]
-
 dive_id = None                   # this dive's ID, made on the first frame
-
-radio_queue = []                 # packets waiting to be shown: (sender, shift, packet)
-radio_current = None             # the message on screen: (sender, text)
-radio_started = 0.0              # engine.now() when it appeared
-radio_fired = []                 # one-time alerts already sent this dive
-radio_recent = []                # last few random lines, so they don't repeat
-radio_next = 0.0                 # engine.now() of the next random call
-radio_contacts = 0               # how many contacts sonar had last frame
-radio_last_contact = -100.0
-radio_last_dark = -100.0
 
 # --- BEGIN YOUR CODE (Checkpoint 8) -----------------------------------------
 
@@ -171,7 +117,8 @@ def make_dive_id(name, number):
     ("Nova Rae", 7) gives "NR-0007" and ("Kai", 42) gives "K-0042".
 
     The number is an int. An f-string format specifier can pad with
-    zeros to a width, the same family as the :.2f you already use.
+    zeros to a width, similar to the :.2f we have used.
+    Use :04d, that means pad with zeros, min width of 4, as a decimal (base-10) integer.
     """
     return ""
 
@@ -215,52 +162,20 @@ def decode_transmission(message, shift):
     Keep each letter's case. Anything that isn't a letter (spaces, digits,
     punctuation) stays as it is. Return the decoded message.
 
-    ALPHABET is the 26 capital letters. Looking up where a letter sits in
-    it, then wrapping the new position with %, is one way to do the
-    shifting. Build the result one character at a time.
+    Notice I defined the global variable ALPHABET, which is the 26 capital letters.
+    Looking up where a letter sits in it, then wrapping the new position with %, is one way
+    to do the shifting. Build the result one character at a time.
     """
     return ""
 
 # --- END YOUR CODE -----------------------------------------------------------
 
 
-# ============ Provided: the radio ===========================================
-#  You don't write any of this. It decides who calls and when, scrambles each
-#  message, and fades it on and off the screen. It calls your unwrap_transmission
-#  and decode_transmission to read every packet.
+# ============ Provided: what the radio says, and when ======================
+#  radio.py scrambles each message, queues it, and fades it on and off the
+#  screen. This is where the game decides what is worth a call. You don't
+#  write any of it.
 # =============================================================================
-
-def encode_message(text, shift):
-    """The sender's side: scramble text by moving each letter `shift` places
-    forward. Your decode_transmission undoes exactly this."""
-    scrambled = ""
-    for ch in text:
-        if ch.isalpha():
-            scrambled += ALPHABET[(ALPHABET.find(ch.upper()) + shift) % 26]
-        else:
-            scrambled += ch
-    return scrambled
-
-
-def send_message(sender, text):
-    """Scramble a message, wrap it as a packet, and put it in the queue. A
-    friendly packet is sometimes damaged on the way down and loses its end
-    marker. The one called UNKNOWN is never damaged."""
-    if len(radio_queue) >= RADIO_QUEUE_MAX:
-        return
-    shift = random.randint(1, 25)
-    packet = ">>" + encode_message(text, shift)
-    if sender == "UNKNOWN" or random.random() >= DAMAGE_CHANCE:
-        packet += "<<"
-    radio_queue.append((sender, shift, packet))
-
-
-def send_once(key, sender, text):
-    """Send an alert only the first time it happens this dive."""
-    if key not in radio_fired:
-        radio_fired.append(key)
-        send_message(sender, text)
-
 
 def nearest_creature(sub, creatures):
     """The creature closest to the sub and how far away it is, or (None, 0.0)."""
@@ -274,152 +189,53 @@ def nearest_creature(sub, creatures):
     return best, best_distance
 
 
-def fill_in(text, sub, creature, distance):
-    """Swap {DEPTH}, {DIST} and {SIDE} in a line for the real numbers."""
-    text = text.replace("{DEPTH}", str(int(sub.depth)))
-    if creature is not None:
-        text = text.replace("{DIST}", str(int(distance)))
-        if creature[0] < sub.x:
-            text = text.replace("{SIDE}", "LEFT")
-        else:
-            text = text.replace("{SIDE}", "RIGHT")
-    return text
-
-
-def pick_chatter(sub, creature, distance):
-    """Choose a random caller and line that fit what is happening right now.
-    The deeper you are, the more often it is UNKNOWN. Returns (sender, text),
-    or None if nothing fits."""
-    unknown_chance = 0.0
-    if sub.depth >= 300:
-        unknown_chance = min(0.6, 0.2 + (sub.depth - 300) / 1000)
-    lantern_chance = 0.0
-    if sub.depth >= 150:
-        lantern_chance = 0.25
-    roll = random.random()
-    if roll < unknown_chance:
-        sender, pool = "UNKNOWN", UNKNOWN_LINES
-    elif roll < unknown_chance + lantern_chance:
-        sender, pool = "LANTERN-7", LANTERN_LINES
-    else:
-        sender, pool = "SURFACE", SURFACE_LINES
-
-    candidates = []
-    for min_depth, when, text in pool:
-        if sub.depth < min_depth:
-            continue
-        if when == "light_on" and not sub.light_on:
-            continue
-        if when == "light_off" and sub.light_on:
-            continue
-        if when == "creature" and (creature is None or distance > SONAR_RANGE_M):
-            continue
-        if text not in radio_recent:
-            candidates.append(text)
-    if len(candidates) == 0:
-        return None
-    text = random.choice(candidates)
-    radio_recent.append(text)
-    if len(radio_recent) > 4:
-        radio_recent.pop(0)
-    return sender, fill_in(text, sub, creature, distance)
-
-
-def update_radio(sub, creatures, contact_count):
-    """Call once a frame. Sends alerts when something happens on screen, sends
-    a random call now and then, and moves packets from the queue to the screen."""
-    global radio_current, radio_started, radio_next, radio_contacts
-    global radio_last_contact, radio_last_dark
-    now = engine.now()
+def radio_events(sub, creatures, contact_count):
+    """Call once a frame. Sends a message when something happens on screen, and
+    lets the radio make an occasional random call."""
     creature, distance = nearest_creature(sub, creatures)
+    side = ""
+    near_text = ""
+    if creature is not None:
+        if creature[0] < sub.x:
+            side = "LEFT"
+        else:
+            side = "RIGHT"
+        near_text = str(int(distance)) + " M " + side
 
     # things that happen to you
-    if now > 2.0 and "start" not in radio_fired:
+    if engine.now() > 2.0 and not radio.sent("start"):
         name = clean_name(sub.pilot).upper()
-        send_once("start", "SURFACE",
-                  "SURFACE TO LUMEN. " + dive_id + " IS CLEAR TO DIVE. GOOD LUCK, " + name + ".")
+        radio.send_once("start", "SURFACE",
+                        "SURFACE TO LUMEN. " + dive_id + " IS CLEAR TO DIVE. GOOD LUCK, " + name + ".")
     oxygen = oxygen_state(sub.oxygen)
     if oxygen == "LOW":
-        send_once("o2_low", "SURFACE", "OXYGEN IS LOW. HEAD UP WHEN YOU CAN.")
+        radio.send_once("o2_low", "SURFACE", "OXYGEN IS LOW. HEAD UP WHEN YOU CAN.")
     if oxygen == "CRITICAL":
-        send_once("o2_critical", "SURFACE", "OXYGEN IS CRITICAL. GO UP NOW.")
+        radio.send_once("o2_critical", "SURFACE", "OXYGEN IS CRITICAL. GO UP NOW.")
     if hull_status(sub.depth, sub.rated_depth) == "CAUTION":
-        send_once("hull", "SURFACE", "YOU ARE PAST YOUR HULL RATING. EVERY SECOND COSTS YOU.")
+        radio.send_once("hull", "SURFACE", "YOU ARE PAST YOUR HULL RATING. EVERY SECOND COSTS YOU.")
     if sub.power < 20.0:
-        send_once("power", "SURFACE", "BATTERY IS LOW. YOUR LIGHT WILL GO OUT SOON.")
+        radio.send_once("power", "SURFACE", "BATTERY IS LOW. YOUR LIGHT WILL GO OUT SOON.")
     if distance_to_base(sub) == "IN RANGE":
-        send_once("base", "SURFACE", "THE RECHARGE BASE IS RIGHT THERE. DOCK AND REFILL.")
+        radio.send_once("base", "SURFACE", "THE RECHARGE BASE IS RIGHT THERE. DOCK AND REFILL.")
 
     # things on sonar and in the dark
-    if (creature is not None and contact_count > 0 and radio_contacts == 0
-            and now - radio_last_contact > 40.0):
-        radio_last_contact = now
-        send_message("SURFACE", fill_in("SONAR SHOWS A CONTACT {DIST} M TO YOUR {SIDE}.",
-                                        sub, creature, distance))
-    radio_contacts = contact_count
-    if (not sub.light_on and sub.depth > 150.0 and creature is not None
-            and distance < 30.0 and now - radio_last_dark > 45.0):
-        radio_last_dark = now
-        send_message("SURFACE", fill_in("SOMETHING IS {DIST} M {SIDE} OF YOU, AND YOUR LIGHT IS OFF.",
-                                        sub, creature, distance))
+    new_contact = radio.rising("contact", contact_count > 0)
+    if new_contact and creature is not None:
+        radio.send_every("contact", 40.0, "SURFACE",
+                         "SONAR SHOWS A CONTACT " + str(int(distance)) + " M TO YOUR " + side + ".")
+    if not sub.light_on and sub.depth > 150.0 and creature is not None and distance < 30.0:
+        radio.send_every("dark", 45.0, "SURFACE",
+                         "SOMETHING IS " + near_text + " OF YOU, AND YOUR LIGHT IS OFF.")
 
-    # a random call now and then
-    if radio_next == 0.0:
-        radio_next = now + random.uniform(12.0, 22.0)
-    elif now >= radio_next:
-        radio_next = now + random.uniform(CHATTER_MIN, CHATTER_MAX)
-        call = pick_chatter(sub, creature, distance)
-        if call is not None:
-            send_message(call[0], call[1])
+    # an occasional random call, chosen by depth and by what is around you
+    sonar_distance = None
+    if creature is not None and distance <= SONAR_RANGE_M:
+        sonar_distance = distance
+    radio.chatter(sub.depth, sub.light_on, sonar_distance, side)
 
-    # show the next packet once the last message has faded
-    if radio_current is not None:
-        shown_for = RADIO_FADE_IN + RADIO_HOLD_BASE + RADIO_HOLD_PER_CHAR * len(radio_current[1]) + RADIO_FADE_OUT
-        if now - radio_started > shown_for:
-            radio_current = None
-    if radio_current is None and len(radio_queue) > 0:
-        sender, shift, packet = radio_queue.pop(0)
-        body = unwrap_transmission(packet)
-        if body is None:
-            text = "SIGNAL LOST"
-        else:
-            text = decode_transmission(body, shift)
-        radio_current = (sender, text)
-        radio_started = now
+# ============ end Provided: what the radio says, and when ===================
 
-
-def draw_radio():
-    """Draw the message on screen, fading in, holding, and fading out."""
-    if radio_current is None:
-        return
-    sender, text = radio_current
-    age = engine.now() - radio_started
-    hold = RADIO_HOLD_BASE + RADIO_HOLD_PER_CHAR * len(text)
-    if age < RADIO_FADE_IN:
-        fade = age / RADIO_FADE_IN
-    elif age < RADIO_FADE_IN + hold:
-        fade = 1.0
-    else:
-        fade = 1.0 - (age - RADIO_FADE_IN - hold) / RADIO_FADE_OUT
-    fade = max(0.0, min(1.0, fade))
-    if sender == "UNKNOWN" and random.random() < 0.15:
-        fade *= random.uniform(0.3, 0.8)          # it flickers
-    alpha = int(255 * fade)
-
-    if sender == "UNKNOWN":
-        label_color, text_color = (210, 70, 70), (235, 120, 120)
-    elif sender == "LANTERN-7":
-        label_color, text_color = (230, 190, 90), (225, 205, 150)
-    else:
-        label_color, text_color = (130, 200, 220), (205, 225, 235)
-    if text == "":
-        text = "..."
-    engine.draw_hud_text("FROM " + sender, (engine.WIDTH // 2, engine.HEIGHT - 86), size=12,
-                         anchor="midtop", color=label_color, alpha=alpha)
-    engine.draw_hud_text(text, (engine.WIDTH // 2, engine.HEIGHT - 68), size=15,
-                         anchor="midtop", color=text_color, alpha=alpha)
-
-# ============ end Provided: the radio =======================================
 
 
 def frame(sub, screen):
@@ -458,12 +274,25 @@ def frame(sub, screen):
     engine.draw_hud_text(id_text, (engine.WIDTH - 16, 34), size=13,
                          anchor="topright", color=id_color)
 
-    update_radio(sub, creatures, len(contacts))
-    draw_radio()
+    radio_events(sub, creatures, len(contacts))
+
+    # Every packet the radio receives goes through YOUR two functions, first
+    # unwrap_transmission and then decode_transmission, before it is shown.
+    packet = radio.next_packet()
+    if packet is not None:
+        sender, shift, raw = packet
+        body = unwrap_transmission(raw)
+        if body is None:
+            text = "SIGNAL LOST"
+        else:
+            text = decode_transmission(body, shift)
+        radio.show(sender, text)
+    radio.draw()
 
     handle_controls(sub)
 
 
+# region Checkpoint 7 (carried over)
 # ============ CHECKPOINT 7 (carried over) - reference versions =============
 #  Your six functions from Checkpoint 7. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them.
@@ -525,8 +354,10 @@ def draw_creatures(screen, sub, creatures):
         engine.draw_creature(screen, pos, facing)
 
 # ============ end Checkpoint 7 ==============================================
+# endregion
 
 
+# region Checkpoint 6 (carried over)
 # ============ CHECKPOINT 6 (carried over) - reference versions =============
 #  Your three functions from Checkpoint 6. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them.
@@ -587,8 +418,10 @@ def save_best_dive(pilot, depth, alive, path=BEST_PATH):
             f.write(f"Depth: {depth} m\n")
 
 # ============ end Checkpoint 6 ==============================================
+# endregion
 
 
+# region Checkpoint 5 (carried over)
 # ============ CHECKPOINT 5 (carried over) - reference versions =============
 #  Your four functions from Checkpoint 5. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them.
@@ -646,8 +479,10 @@ def handle_controls(sub):
         sub.light_on = not sub.light_on
 
 # ============ end Checkpoint 5 ==============================================
+# endregion
 
 
+# region Checkpoint 4 (carried over)
 # ============ CHECKPOINT 4 (carried over) - reference versions =============
 #  Your four functions from Checkpoint 4. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them.
@@ -697,8 +532,10 @@ def draw_sonar_rings(screen, sub):
             engine.draw_ring(screen, (engine.WIDTH // 2, engine.SUB_SCREEN_Y), radius)
 
 # ============ end Checkpoint 4 ==============================================
+# endregion
 
 
+# region Checkpoint 3 (carried over)
 # ============ CHECKPOINT 3 (carried over) - reference versions =============
 #  Your five functions from Checkpoint 3. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them.
@@ -741,6 +578,7 @@ def overall_alert(hull_label, oxygen_label):
         return "SAFE"
 
 # ============ end Checkpoint 3 ==============================================
+# endregion
 
 
 # ============ CHECKPOINT 2 (carried over) - reference version ==============

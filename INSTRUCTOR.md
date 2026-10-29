@@ -24,6 +24,7 @@ already due, but don't post checkpoints ahead of schedule.
 ```
 lumen/
   engine.py              canonical shared engine - the ONLY copy you edit
+  radio.py               canonical radio (cp08 on) - edit here; sync_engine.py copies it
   requirements.txt       pygame-ce, pinned
   SETUP.md               student venv instructions (Windows / Mac / Linux)
   student_handout.md     one-page "how checkpoints work" - hand out week 1
@@ -594,26 +595,36 @@ added to the cp02 intake got lost when students pasted over it):
   so a messy `  nova   RAE ` visibly differs from the clean ID. `parse_dive_id` is
   the round trip: `frame()` runs the ID through it and turns the text red with
   `DIVE ID ERROR` when the student's own two functions disagree.
-- A radio, all in provided code under "Provided: the radio" so students never
-  touch it. Messages are generated at run time and scrambled with a random shift
-  by a provided `encode_message` (the inverse of the student's decoder), wrapped
-  in `>>...<<`, queued, and shown one at a time. Each fades in over 1.2 s, holds
+- A radio. The machinery lives in a separate provided file, `radio.py`, shipped
+  next to `engine.py` from cp08 on (canonical copy at the repo root, synced by
+  `tools/sync_engine.py` into every checkpoint folder that already has one;
+  `tools/grade.py` copies it into its temp directories). It scrambles each
+  message with a random shift (`encode_message`, the inverse of the student's
+  decoder), wraps it in `>>...<<`, queues it, and fades it in over 1.2 s, holds
   for about 3 s plus 0.07 s per character, and fades out over 1.8 s, using a new
-  optional `alpha` argument on `engine.draw_text` and `draw_hud_text`. Nothing
-  depends on a fixed depth any more. What triggers a message:
+  optional `alpha` argument on `engine.draw_text` and `draw_hud_text`. All of its
+  state is private to `radio.py`, so `main.py` has no radio globals. It holds the
+  three callers' lines as `(shallowest depth, when, text)` tuples; a line can
+  require the light on or off, or a creature in sonar range, and can use
+  `{DEPTH}`, `{DIST}`, `{SIDE}`. The last four random lines are remembered so
+  they do not repeat.
+
+  `main.py` keeps the part that is about the game and about the students' code,
+  in a short "Provided: what the radio says, and when" section (`radio_events`)
+  plus a visible glue block inside `frame()`: take `radio.next_packet()`, run it
+  through the student's `unwrap_transmission` then `decode_transmission` (a
+  `None` from unwrap becomes `SIGNAL LOST`), and `radio.show()` the text. That
+  glue is the answer to "where does my code run?". What triggers a message:
   - things on screen: the first sonar contact after a quiet spell ("SONAR SHOWS A
-    CONTACT 107 M TO YOUR RIGHT", with real distance and side from the nearest
-    creature), a creature close by while the light is off in the dark, oxygen
-    LOW and CRITICAL, past the hull rating, low battery, entering the recharge
-    base, and a start message that addresses the pilot by `clean_name` and
-    `dive_id`, so a broken student function shows up in the story;
+    CONTACT 107 M TO YOUR RIGHT", using the nearest creature's real distance and
+    side), a creature close by while the light is off in the dark, oxygen LOW and
+    CRITICAL, past the hull rating, low battery, entering the recharge base, and a
+    start message that addresses the pilot by `clean_name` and `dive_id`, so a
+    broken student function shows up in the story;
   - random chatter every 18 to 35 seconds. The caller is chosen by depth:
     SURFACE (friendly), LANTERN-7 (a research sub that went silent, from 150 m,
     increasingly desperate), and UNKNOWN (from 300 m, more often the deeper you
-    go, capped at 60%). Lines are `(shallowest depth, when, text)` tuples, so a
-    line can require the light on or off, or a creature in sonar range, and can
-    use `{DEPTH}`, `{DIST}`, `{SIDE}`. The last four lines are remembered so
-    they do not repeat.
+    go, capped at 60%).
   UNKNOWN is the hidden threat. Its packets are never damaged (the only clear
   signal down there), it flickers while it fades, it comments on the light
   ("THE LIGHT IS LOVELY. KEEP IT ON." / "WHY DID YOU TURN IT OFF? I WAS
@@ -630,6 +641,28 @@ go silent when it loses you. Other enemies (an angler lure, a jellyfish swarm)
 can get their own callers and lines the same way, and cp09's species codes can
 feed the lines ("A GULPER EEL TO YOUR LEFT"). The `when` tags and the queue
 already support this without changing anything the students write.
+
+Why `radio.py` and not more code in `main.py`: the first version put about 200
+lines and ten globals of provided radio code in `main.py`, and the five functions
+students write were a small part of the file with no obvious link to the rest. A
+separate file keeps `main.py` about the same size as cp07. Until Module 10 a
+class would be code students cannot read yet, so it is a plain module with
+private state. At cp10, once students have written `Creature`, turn it into a
+provided `class Radio` and move `creatures`, `dive_id`, `discovered` and the
+banner state into one provided game-state class, so later `main.py` files have
+one object instead of loose globals. Students can then read `Radio` as a second
+worked example of a class.
+
+### Should `main.py` keep every earlier checkpoint?
+
+For now, yes: that is how a student's own code ends up as the game by December,
+and a late joiner still gets a runnable file. The cost is length (about 600 lines
+at cp08, heading for 800 or more by cp12). Mitigations in place from cp08: each
+carried section is wrapped in `# region` / `# endregion` so VS Code can collapse
+it, and anything provided rather than carried (the radio) lives outside
+`main.py`. Revisit at cp10, when classes give a natural split: provided classes
+and anything students no longer touch can move to their own files, and
+`main.py` keeps the functions students are meant to own.
 
 Gaddis ch. 8 covers indexing, slicing (including negative), the `is` tests,
 `startswith`/`endswith`/`find`/`replace`, `upper`/`lower`/`strip`, and `split`.

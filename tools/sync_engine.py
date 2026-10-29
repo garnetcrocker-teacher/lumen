@@ -1,5 +1,6 @@
 """
-Copy the canonical engine.py (repo root) into every checkpoints/cpNN/ folder.
+Copy the canonical engine.py (repo root) into every checkpoints/cpNN/ folder,
+and the canonical radio.py into every folder that already has one (cp08 on).
 
 Run this whenever you edit engine.py:
 
@@ -14,6 +15,7 @@ import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "engine.py"
+RADIO = ROOT / "radio.py"
 
 
 def engine_version(path):
@@ -31,6 +33,9 @@ def main():
         if folder.is_dir():
             shutil.copy2(SRC, folder / "engine.py")
             print(f"  updated {folder.name}/engine.py")
+            if (folder / "radio.py").exists() and RADIO.exists():
+                shutil.copy2(RADIO, folder / "radio.py")
+                print(f"  updated {folder.name}/radio.py")
     print(f"\nsynced engine {engine_version(SRC)} to {len(checkpoints)} checkpoint(s)")
 
 

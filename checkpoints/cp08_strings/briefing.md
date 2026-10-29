@@ -9,11 +9,11 @@
 
 Two things change this week, and both are about text.
 
-Every dive now gets an **ID** like `NR-0007`: the pilot's initials, a hyphen, and the dive number padded to four digits. Pilots type their names every which way (`  nova   RAE `), so the game tidies the name first. The ID shows at the top right of the screen. It turns red and says `DIVE ID ERROR` if your functions can't read back what they built.
+Every dive now gets an **ID** like `NR-0007`: the pilot's initials, a hyphen, and the dive number padded to four digits. Pilots type their names every which way (`  nova   RAE `), so the game tidies the name first. The ID shows at the top right of the screen. It turns red and says `DIVE ID ERROR` if your functions have mistakes and can't read back what they built.
 
-The sub also has a **radio**. Messages arrive as packets like `>>KHOOR<<`, and the letters are scrambled by shifting each one along the alphabet. You take the packet markers off, then shift every letter back. The message fades onto the bottom of the screen, stays a while, and fades away. Who calls and why depends on what is happening to you: a contact on sonar, your light going out, thin air, how deep you are, or just a call out of nowhere. If a message looks like nonsense, the decoder isn't done yet. Some packets arrive damaged and show `SIGNAL LOST`. And not everyone down here is friendly, so pay attention to who is calling.
+The sub also has a **radio**. Messages arrive as coded packets like `>>KHOOR<<`, where the letters are scrambled by shifting each one along the alphabet. You take the packet markers off, then shift every letter back. The message fades onto the bottom of the screen, stays a while, and fades away. Who calls and why depends on what is happening to you: a contact on sonar, your light going out, thin air, how deep you are, or just a call out of nowhere. If a message looks like nonsense, your decoder function isn't correct yet. Some packets arrive damaged and show `SIGNAL LOST`. And not everyone down here is friendly, so pay attention to who is calling.
 
-The `def` lines are given again this week, same as Checkpoints 4, 6, and 7.
+The `def` lines are given again this week, same as usual.
 
 ---
 
@@ -21,7 +21,7 @@ The `def` lines are given again this week, same as Checkpoints 4, 6, and 7.
 
 Open `main.py`. Fill in the bodies of the five functions between `BEGIN YOUR CODE (Checkpoint 8)` and `END YOUR CODE`. Don't change any `def` line or the constants above them.
 
-> `frame()` is provided. On the first frame it builds the dive ID with your `clean_name`, `make_dive_id`, and `parse_dive_id`. The radio code under `Provided: the radio` decides when messages arrive and calls your `unwrap_transmission` and `decode_transmission` to read each packet. You don't need to add any calls yourself.
+> `frame()` is provided. On the first frame it builds the dive ID with your `clean_name`, `make_dive_id`, and `parse_dive_id`. A new file, `radio.py`, runs the radio itself (queueing, scrambling, and the fade). Don't edit it. `main.py` decides when something is worth a call, and `frame()` sends every packet through your `unwrap_transmission` and `decode_transmission` before it is shown. You don't need to add any calls yourself.
 >
 > Below `frame()` is a **Checkpoint 7 (carried over)** section with reference versions of last week's six functions, then Checkpoints 6, 5, 4, 3, and 2 the same way. If you did those checkpoints, paste your own versions in over the references.
 

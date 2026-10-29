@@ -34,7 +34,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TIMEOUT_SECONDS = 15
 SCORE_RE = re.compile(r"SCORE:\s*(\d+)\s*/\s*(\d+)\s*POINTS:\s*(\d+)\s*/\s*100")
-SKIP_NAMES = {"main.py", "check.py", "engine.py"}
+SKIP_NAMES = {"main.py", "check.py", "engine.py", "radio.py"}
 
 
 def student_label(path):
@@ -52,6 +52,8 @@ def grade_one(checkpoint_dir, submission_path):
         tmp = pathlib.Path(tmp)
         shutil.copy(checkpoint_dir / "check.py", tmp / "check.py")
         shutil.copy(checkpoint_dir / "engine.py", tmp / "engine.py")
+        if (checkpoint_dir / "radio.py").exists():          # cp08 on ships a radio.py
+            shutil.copy(checkpoint_dir / "radio.py", tmp / "radio.py")
         shutil.copy(submission_path, tmp / "main.py")
 
         try:
