@@ -224,17 +224,21 @@ def show(sender, text):
 
 
 def _play_sound(sender, text):
-    """A quiet chime when a message arrives. UNKNOWN is a low, uneasy warble:
-    two tones a hair apart that beat against each other."""
+    """A quiet sound when a message arrives. Friendly calls are a soft, low
+    two-note chord. UNKNOWN is a low, uneasy warble: two tones a hair apart
+    that beat against each other."""
     if text == "SIGNAL LOST":
-        engine.play_tone(220, 140, 0.10)
+        engine.play_tone(196, 450, 0.10, fade_ms=120)
+        engine.play_tone(208, 450, 0.10, fade_ms=120)
     elif sender == "UNKNOWN":
-        engine.play_tone(150, 450, 0.16)
-        engine.play_tone(158, 450, 0.16)
+        engine.play_tone(150, 1400, 0.16, fade_ms=350)
+        engine.play_tone(158, 1400, 0.16, fade_ms=350)
     elif sender == "LANTERN-7":
-        engine.play_tone(600, 90, 0.10)
+        engine.play_tone(311, 800, 0.10, fade_ms=200)
+        engine.play_tone(370, 800, 0.10, fade_ms=200)
     else:
-        engine.play_tone(880, 80, 0.10)
+        engine.play_tone(262, 900, 0.10, fade_ms=250)
+        engine.play_tone(330, 900, 0.10, fade_ms=250)
 
 
 def draw():

@@ -90,8 +90,9 @@ def _ensure_mixer():
     _MIXER_READY = True
 
 
-def play_tone(freq_hz=440, ms=150, volume=0.35):
+def play_tone(freq_hz=440, ms=150, volume=0.35, fade_ms=0):
     """Play a short synthesized beep at freq_hz Hz for ms milliseconds.
+    fade_ms softens the start and end so a longer tone doesn't click.
     Silent (and safe to call) in headless/check.py mode, and safe to call
     even if the machine has no audio device."""
     if HEADLESS:
@@ -99,9 +100,16 @@ def play_tone(freq_hz=440, ms=150, volume=0.35):
     _ensure_mixer()
     rate = 22050
     n = int(rate * ms / 1000)
+    fade_n = max(1, int(rate * fade_ms / 1000))
     amp = int(32767 * volume)
+
+    def envelope(i):
+        if fade_ms <= 0:
+            return 1.0
+        return min(1.0, i / fade_n, (n - i) / fade_n)
+
     samples = array.array("h", (
-        int(amp * math.sin(2 * math.pi * freq_hz * i / rate)) for i in range(n)
+        int(amp * envelope(i) * math.sin(2 * math.pi * freq_hz * i / rate)) for i in range(n)
     ))
     try:
         pygame.mixer.Sound(buffer=samples).play()
