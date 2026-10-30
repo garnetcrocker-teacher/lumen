@@ -26,7 +26,7 @@ going out, thin air, how deep you are. If a message looks like nonsense,
 your decoder isn't done yet. Not every caller is friendly, and not every
 packet arrives in one piece.
 
-frame() is new this week and calls your functions for you. The radio lives
+frame() has new stuff this week and calls your functions for you. The radio lives
 in a new file, radio.py. Don't edit radio.py: main.py tells it what to say
 and when, and your two radio functions read what comes in.
 

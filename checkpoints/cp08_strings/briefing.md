@@ -87,7 +87,7 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - `.upper()` and `.lower()` change case. `.isalpha()`, `.isupper()`, `.islower()`, and `.isdigit()` test what a string is made of.
 - One test method may not be enough. `"N1".isupper()` is `True`, because it only looks at the letters. Think about which tests an ID has to pass.
 - `.startswith(x)` and `.endswith(x)` return `True` or `False`.
-- An f-string can zero-pad an int to a width, the same way `:.2f` formats a decimal.
+- An f-string can zero-pad an int to a width, the same way `:.2f` formats a decimal. Use `:04d`, that means pad with zeros, min width of 4, as a decimal (base-10) integer.
 - `ALPHABET.find(letter)` gives a letter's position in the alphabet string. `%` wraps a position that falls off either end.
 - A good order: `unwrap_transmission` and `make_dive_id` are the quickest, then `clean_name`, then `decode_transmission` and `parse_dive_id`, which take the most thought.
 - Write one function and run `python check.py` before starting the next. The game shows your progress too: a working `decode_transmission` turns the gibberish at the bottom into a sentence.
