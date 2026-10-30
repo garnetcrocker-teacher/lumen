@@ -26,9 +26,9 @@ going out, thin air, how deep you are. If a message looks like nonsense,
 your decoder isn't done yet. Not every caller is friendly, and not every
 packet arrives in one piece.
 
-frame() is new this week and calls your functions for you. So does the radio,
-which lives in a new file, radio.py. Don't edit radio.py: main.py tells it
-what to say and when, and your two radio functions read what comes in.
+frame() is new this week and calls your functions for you. The radio lives
+in a new file, radio.py. Don't edit radio.py: main.py tells it what to say
+and when, and your two radio functions read what comes in.
 
 Checkpoints 2 through 7 are carried into the bottom of this file as
 reference versions: Checkpoint 7's six functions (spawn_creatures,
@@ -217,15 +217,15 @@ def radio_events(sub, creatures, contact_count):
                 "YOU ARE PAST YOUR HULL RATING. EVERY SECOND COSTS YOU.")
     radio.alert("power", sub.power < 20.0, "SURFACE", "BATTERY IS LOW. YOUR LIGHT WILL GO OUT SOON.")
     radio.alert("base", distance_to_base(sub) == "IN RANGE", "SURFACE",
-                "THE RECHARGE BASE IS RIGHT THERE. DOCK AND REFILL.", 90.0)
+                "THE RECHARGE BASE IS RIGHT THERE. DOCK AND REFILL.", 120.0)
 
     # things on sonar and in the dark
     new_contact = radio.rising("contact", contact_count > 0)
     if new_contact and creature is not None:
-        radio.send_every("contact", 40.0, "SURFACE",
+        radio.send_every("contact", 75.0, "SURFACE",
                          "SONAR SHOWS A CONTACT " + str(int(distance)) + " M TO YOUR " + side + ".")
     if not sub.light_on and sub.depth > 150.0 and creature is not None and distance < 30.0:
-        radio.send_every("dark", 45.0, "SURFACE",
+        radio.send_every("dark", 75.0, "SURFACE",
                          "SOMETHING IS " + near_text + " OF YOU, AND YOUR LIGHT IS OFF.")
 
     # an occasional random call, chosen by depth and by what is around you

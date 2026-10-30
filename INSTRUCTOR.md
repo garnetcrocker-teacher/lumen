@@ -628,7 +628,7 @@ added to the cp02 intake got lost when students pasted over it):
     cooldown so a value flickering at its limit does not spam), and a start
     message (once, `radio.send_once`) that addresses the pilot by `clean_name`
     and `this_dive_id`, so a broken student function shows up in the story;
-  - random chatter every 18 to 35 seconds. The caller is chosen by depth:
+  - random chatter every 35 to 70 seconds (skipped if the radio is busy; alerts are urgent and jump the queue). The caller is chosen by depth:
     SURFACE (friendly), LANTERN-7 (a research sub that went silent, from 150 m,
     increasingly desperate), and UNKNOWN (from 300 m, more often the deeper you
     go, capped at 60%).

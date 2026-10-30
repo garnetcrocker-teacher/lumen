@@ -25,6 +25,10 @@ import random
 
 import engine
 
+if engine.ENGINE_VERSION < "1.1":
+    raise SystemExit("This checkpoint needs the engine.py that came with it (version 1.1 or newer). "
+                     "Download engine.py again and replace yours.")
+
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # A message fades in, stays for a while, and fades out.
@@ -33,8 +37,8 @@ HOLD_BASE = 3.0                  # seconds it stays, plus a little more for each
 HOLD_PER_CHAR = 0.07
 FADE_OUT = 1.8                   # seconds to fade out
 QUEUE_MAX = 3                    # messages waiting their turn; extra ones are lost
-CHATTER_MIN = 18.0               # random calls come every CHATTER_MIN to CHATTER_MAX seconds
-CHATTER_MAX = 35.0
+CHATTER_MIN = 35.0               # random calls come every CHATTER_MIN to CHATTER_MAX seconds
+CHATTER_MAX = 70.0
 DAMAGE_CHANCE = 0.10             # chance a friendly packet arrives damaged
 
 # What each caller can say, as (shallowest depth, when, text). "when" is "any",
@@ -96,17 +100,24 @@ def encode_message(text, shift):
     return scrambled
 
 
-def send(sender, text):
+def send(sender, text, urgent=False):
     """Scramble a message, wrap it as a packet, and queue it. A friendly packet
     is sometimes damaged on the way down and loses its end marker. UNKNOWN is
-    never damaged."""
-    if len(_queue) >= QUEUE_MAX:
-        return
+    never damaged. If the queue is full the message is lost, unless it is
+    `urgent`: an urgent message goes to the front and bumps the newest one.
+    Returns True if the message was queued."""
     shift = random.randint(1, 25)
     packet = ">>" + encode_message(text, shift)
     if sender == "UNKNOWN" or random.random() >= DAMAGE_CHANCE:
         packet += "<<"
+    if urgent:
+        _queue.insert(0, (sender, shift, packet))
+        del _queue[QUEUE_MAX:]
+        return True
+    if len(_queue) >= QUEUE_MAX:
+        return False
     _queue.append((sender, shift, packet))
+    return True
 
 
 def sent(key):
@@ -116,17 +127,17 @@ def sent(key):
 
 def send_once(key, sender, text):
     """Send a message only the first time this key is used."""
-    if not sent(key):
+    if not sent(key) and send(sender, text):
         _sent_keys.append(key)
-        send(sender, text)
 
 
-def send_every(key, seconds, sender, text):
-    """Send a message, but no more than once every `seconds` for this key."""
+def send_every(key, seconds, sender, text, urgent=False):
+    """Send a message, but no more than once every `seconds` for this key. A
+    message that is lost because the queue was full doesn't use up the wait."""
     now = engine.now()
     if key not in _last_sent or now - _last_sent[key] >= seconds:
-        _last_sent[key] = now
-        send(sender, text)
+        if send(sender, text, urgent):
+            _last_sent[key] = now
 
 
 def rising(key, condition):
@@ -140,9 +151,10 @@ def alert(key, condition, sender, text, cooldown=30.0):
     """Send a warning each time `condition` turns True, however often that
     happens: low oxygen, a recharge at the base, low oxygen again later, and
     you hear about it again. `cooldown` stops it repeating too quickly if the
-    value flickers back and forth around its limit. Call it every frame."""
+    value flickers back and forth around its limit. A warning is urgent, so
+    it is never lost to a full queue. Call it every frame."""
     if rising(key, condition):
-        send_every(key, cooldown, sender, text)
+        send_every(key, cooldown, sender, text, urgent=True)
 
 
 def _fill_in(text, depth, distance, side):
@@ -161,15 +173,17 @@ def chatter(depth, light_on, distance, side):
     global _next_chatter
     now = engine.now()
     if _next_chatter == 0.0:
-        _next_chatter = now + random.uniform(12.0, 22.0)
+        _next_chatter = now + random.uniform(25.0, 40.0)
         return
     if now < _next_chatter:
         return
     _next_chatter = now + random.uniform(CHATTER_MIN, CHATTER_MAX)
+    if len(_queue) > 0 or _current is not None:
+        return                                    # the radio is busy; skip this one
 
     unknown_chance = 0.0
     if depth >= 300:
-        unknown_chance = min(0.6, 0.2 + (depth - 300) / 1000)
+        unknown_chance = min(0.7, 0.3 + (depth - 300) / 800)
     lantern_chance = 0.0
     if depth >= 150:
         lantern_chance = 0.25

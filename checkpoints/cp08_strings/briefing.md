@@ -85,6 +85,7 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - `word[0]` is a word's first character. `word[1:]` is everything after it.
 - Negative indexes count from the end: `text[-1]` is the last character. Slices accept negative numbers too, which is handy when the part you want sits at the end of the string.
 - `.upper()` and `.lower()` change case. `.isalpha()`, `.isupper()`, `.islower()`, and `.isdigit()` test what a string is made of.
+- One test method may not be enough. `"N1".isupper()` is `True`, because it only looks at the letters. Think about which tests an ID has to pass.
 - `.startswith(x)` and `.endswith(x)` return `True` or `False`.
 - An f-string can zero-pad an int to a width, the same way `:.2f` formats a decimal.
 - `ALPHABET.find(letter)` gives a letter's position in the alphabet string. `%` wraps a position that falls off either end.

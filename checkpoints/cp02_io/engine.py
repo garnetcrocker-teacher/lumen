@@ -15,7 +15,7 @@ import os
 import json
 import random
 
-ENGINE_VERSION = "1.0"
+ENGINE_VERSION = "1.1"
 
 # ---------------------------------------------------------------------------
 # Headless mode.  check.py sets LUMEN_HEADLESS=1 so the autograder can import
