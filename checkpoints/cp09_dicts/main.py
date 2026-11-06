@@ -17,7 +17,8 @@ that comes within SCAN_RANGE_M meters, and every species you find for the
 first time is added to the set `discovered` and scored. The set is saved
 to field_guide.dat, so what you found on one dive is still there on the
 next. The left side of the screen shows your progress, and the line under
-CONTACTS shows which species are nearby right now.
+CONTACTS shows which species your sonar can hear right now. New finds are
+announced on the radio too.
 
 frame() is provided and new this week. It calls your functions for you.
 
@@ -231,6 +232,16 @@ def radio_events(sub, creatures, contact_count):
         sonar_distance = distance
     radio.chatter(sub.depth, sub.light_on, sonar_distance, side)
 
+def discovery_events(found):
+    """Call when the scanner finds new species. SURFACE logs them, and
+    something else is listening when the deepest one turns up."""
+    names = ""
+    for code in found:
+        names += " " + CATALOG[code]["name"].upper() + "."
+    if "LEV" in found:
+        radio.send("UNKNOWN", "THAT ONE IS STILL SMALL.", urgent=True)
+    radio.send("SURFACE", "NEW SPECIES LOGGED:" + names, urgent=True)
+
 # ============ end Provided: what the radio says, and when ===================
 
 
@@ -250,11 +261,16 @@ def frame(sub, screen):
         if not isinstance(discovered, set):
             discovered = set()
     found = scan_creatures(sub, creatures, discovered)
+    if not isinstance(found, list):
+        found = []
+    found = [code for code in found if code in CATALOG]
     if len(found) > 0:
         save_field_guide(discovered)
-        entry = CATALOG[found[0]]
-        toast_text = "NEW SPECIES: " + entry["name"] + "   +" + str(entry["points"])
+        toast_text = "NEW SPECIES:"
+        for code in found:
+            toast_text += "  " + CATALOG[code]["name"] + " +" + str(CATALOG[code]["points"])
         toast_until = engine.now() + 4.0
+        discovery_events(found)
 
     draw_sonar_rings(screen, sub)
     draw_depth_ticks(screen, sub)
@@ -302,7 +318,14 @@ def frame(sub, screen):
         radio.show(sender, text)
     radio.draw()
 
-    counts = census(creatures)
+    heard = []
+    sonar_range = SONAR_RANGE_M * sub.power / 100
+    for creature in creatures:
+        if distance_to_creature(sub, creature) <= sonar_range:
+            heard.append(creature)
+    counts = census(heard)
+    if not isinstance(counts, dict):
+        counts = {}
     nearby = "NEARBY:"
     for code in counts:
         nearby += f"  {code} x{counts[code]}"

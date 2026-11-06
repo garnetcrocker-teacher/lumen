@@ -723,9 +723,20 @@ across dives. A missing file raises `FileNotFoundError`, the cp06 pattern again.
 Wiring lives in `frame()`: the set is loaded on the first frame (and replaced
 with an empty set if a placeholder returns something else, so the untouched stub
 still runs), saved whenever a scan finds something, and shown as `FIELD GUIDE
-n / 6`, `GUIDE VALUE`, a `NEARBY` census line, and a four second banner. Saving
-from `frame()` instead of after `engine.run()` keeps it out of the cp02 section
-students paste over.
+n / 6`, `GUIDE VALUE`, a `NEARBY` census line (only creatures sonar can hear, so it
+doesn't spoil species the player hasn't met), and a four second banner that lists
+every species found that frame. Saving from `frame()` instead of after
+`engine.run()` keeps it out of the cp02 section students paste over.
+
+Student-bug guards, same idea as cp08: a `scan_creatures` result that isn't a list
+or holds codes not in `CATALOG` is ignored, and a `census` result that isn't a dict
+is treated as empty, so a wrong return type shows a quiet HUD instead of a
+traceback in `frame()`. Exceptions raised inside a student's own function still
+surface normally.
+
+Radio tie-in: `discovery_events(found)` (provided) has SURFACE log each new species,
+and if the Leviathan is found, `UNKNOWN` adds "THAT ONE IS STILL SMALL." Both are
+urgent sends so a rare event is never lost to a full queue.
 
 `check.py` swaps in reference `species_for_depth` and `distance_to_creature` for
 the census and scan tests, so one bug does not fail several checks. It writes

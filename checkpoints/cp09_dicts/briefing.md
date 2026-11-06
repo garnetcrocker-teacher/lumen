@@ -11,7 +11,7 @@ Creatures are not all the same. This week the sub gets a **field guide**, and on
 
 `CATALOG` has one entry per species, keyed by a three-letter code like `"JLY"`. Each entry is itself a dictionary: the species' `"name"`, the `"points"` it is worth, and the `"low"` and `"high"` depths where it lives. A creature at depth `d` belongs to the species where `low <= d < high`. Shallow water has glass jellies, and the deepest band belongs to the Leviathan.
 
-Your scanner identifies any creature that comes within `SCAN_RANGE_M` meters. Each species you find for the first time goes into a **set** called `discovered` and earns its points, and a banner announces it. The set is saved to `field_guide.dat`, so a species you found on one dive is still found on the next. The left side of the screen shows your progress, and a new **NEARBY** line under CONTACTS shows which species are close right now.
+Your scanner identifies any creature that comes within `SCAN_RANGE_M` meters. Each species you find for the first time goes into a **set** called `discovered` and earns its points, and a banner and the radio announce it. The set is saved to `field_guide.dat`, so a species you found on one dive is still found on the next. The left side of the screen shows your progress, and a new **NEARBY** line under CONTACTS shows which species your sonar can hear right now.
 
 The `def` lines are given again this week, same as Checkpoints 4, 6, 7, and 8.
 
@@ -61,7 +61,7 @@ Loads the set that `save_field_guide` saved at `path` and returns it. If the fil
 
 ## Try it
 
-Delete any `field_guide.dat` in the folder, then run `python main.py`. The left side should read `FIELD GUIDE  0 / 6`. Dive past 150 meters and drift toward a creature. When one gets within about 40 meters a banner announces the species and the guide fills in. Dive deeper to find more. The Leviathan lives below the hull's rated depth, so it is a gamble.
+Delete any `field_guide.dat` in the folder, then run `python main.py`. The left side should read `FIELD GUIDE  0 / 6`. Dive past 150 meters and drift toward a creature. When one gets within about 40 meters a banner announces the species, the surface radios in about it, and the guide fills in. Dive deeper to find more. The Leviathan lives below the hull's rated depth, so it is a gamble, and something may have a comment if you find it.
 
 Close the game and run it again. Your `FIELD GUIDE` count should still be there, which means the file saved and loaded correctly.
 
@@ -91,6 +91,7 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - Sets have math: `a - b` is everything in `a` that isn't in `b`, and `.update(other)` adds all of another set's items. Sets have no order, so `sorted(some_set)` turns one into a sorted list.
 - `pickle.dump(object, file)` writes and `pickle.load(file)` reads. Open the file with `"wb"` to write bytes and `"rb"` to read them.
 - A missing file raises `FileNotFoundError`, the same as in Checkpoint 6.
+- A good order: `species_for_depth` and `collection_score` are the quickest, then `census`, then `save_field_guide` and `load_field_guide`. `scan_creatures` takes the most thought, because it finds the species, changes the set, and builds the sorted list.
 - Write one function and run `python check.py` before starting the next.
 
 ## If you're stuck / joining late
