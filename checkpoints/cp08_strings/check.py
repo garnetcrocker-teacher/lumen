@@ -105,7 +105,8 @@ def main():
             t_parse_shape)
 
     def t_parse_chars():
-        bad = ["nr-0007", "N1-0007", "NR-00a7", "NR-0 07", "N-R-0007", "Nr-0007"]
+        bad = ["nr-0007", "N1-0007", "NR-00a7", "NR-0 07", "N-R-0007", "Nr-0007",
+               "@R-0007", "R[-0007"]       # characters just outside A-Z
         got = [(b, student.parse_dive_id(b)) for b in bad if student.parse_dive_id(b) is not None]
         return not got, f"these should return None: {got!r}"
     attempt("parse_dive_id returns None for lower case, non-letter initials, or non-digits",
@@ -138,8 +139,9 @@ def main():
     attempt("unwrap_transmission returns None for a damaged packet", t_unwrap_bad)
 
     def t_unwrap_inner():
-        got = [student.unwrap_transmission(">>A<B>C<<"), student.unwrap_transmission(">><HELP><<")]
-        expected = ["A<B>C", "<HELP>"]
+        got = [student.unwrap_transmission(">>A<B>C<<"), student.unwrap_transmission(">><HELP><<"),
+               student.unwrap_transmission(">>>HELLO<<<"), student.unwrap_transmission(">><<<")]
+        expected = ["A<B>C", "<HELP>", ">HELLO<", "<"]
         return got == expected, f"expected {expected}, got {got!r}"
     attempt("unwrap_transmission keeps any < or > in the message, even at its ends", t_unwrap_inner)
 

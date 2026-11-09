@@ -701,6 +701,17 @@ a message that starts and ends with `<`/`>` for `unwrap_transmission`), after
 which all were caught. Solution 22/22, stub 0/22, real-loop smoke runs of both
 (dummy video driver) with screenshots.
 
+### cp08 check tightened after Fall 2026 (202630)
+
+During grading we found `check.py` missed two edge cases: `unwrap_transmission` using
+`lstrip`/`rstrip` (so `>>>HELLO<<<` loses its extra `>` and `<`, against the spec's "keep
+everything in between exactly"), and `parse_dive_id` accepting `@` or `[` as an initial
+(a loose ASCII range). The repo `check.py` now tests both (`>>>HELLO<<<` -> `>HELLO<`,
+`>><<<` -> `<`, and `@R-0007`/`R[-0007` -> `None`), still 23 checks. The check used in 202630
+is saved as `archive/cp08_check_202630.py`; copy it over `checkpoints/cp08_strings/check.py`
+to regrade that term's students exactly as graded. Under the new check, Fusek, Gerald, and
+Spencer would each lose a point; their 202630 grades were left alone.
+
 ### The field guide (`species_for_depth`/`census`/`scan_creatures`/`collection_score`/`save_field_guide`/`load_field_guide`) - cp09's design
 
 `def` lines and docstrings given again. The creature stays a `(x, depth, speed)`
