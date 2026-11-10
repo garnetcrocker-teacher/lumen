@@ -123,7 +123,7 @@ def species_for(depth, speed):
     including "high") and a speed band ("speed_low" up to but not including
     "speed_high"). The creature belongs to the species whose two bands both
     hold it. A creature swimming left has a negative speed, but only how fast
-    it moves counts, so use the size of the speed.
+    it moves counts, so use the magnitude of the speed.
 
     The depth bands overlap, and the speed tells the species apart: 100 m at
     0.5 m/s gives "JLY", and 100 m at 3 m/s gives "SQD". Loop over the

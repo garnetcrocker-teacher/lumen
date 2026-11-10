@@ -33,7 +33,7 @@ Open `main.py`. Fill in the bodies of the seven functions between `BEGIN YOUR CO
 
 Returns the code of the species for a creature at this depth moving at this speed. A creature at `100` meters moving at `0.5` gives `"JLY"`, and at `100` meters moving at `3` gives `"SQD"`. Both bands include their low edge but not their high one, so a depth of `250` is not in `JLY`'s band, and a speed of exactly `2` counts as a swimmer.
 
-A creature swimming left has a negative speed, but only how fast it moves matters. Use the size of the speed.
+A creature swimming left has a negative speed, but only how fast it moves matters. Use the magnitude of the speed.
 
 Loop over `CATALOG` and look at each entry's values. Return the code (the key), not the entry.
 
@@ -90,7 +90,7 @@ Close the game and run it again. Your `FIELD GUIDE` count should still be there,
 
 `python check.py` prints **29 / 29** (100 points). It checks:
 
-- `species_for()` finds the right species at the same depth for different speeds, handles negative speeds, and puts values on a band's edge in the right band
+- `species_for()` uses both depth and speed to pick the species, handles negative speeds, and puts values right on a band's edge in the correct band
 - `census()` counts creatures per species, with entries only for species that appear
 - `scan_creatures()` returns the new species in range in alphabetical order, adds them to the set you passed in, skips ones already found and ones out of range, and returns each species once
 - `collection_score()` adds up the right points
@@ -105,7 +105,7 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 
 - A dictionary maps keys to values: `entry["points"]` looks one up. A `for` loop over a dictionary gives you its keys.
 - `.items()` gives key and value together if you want both in the loop.
-- `abs(x)` gives the size of a number without its sign.
+- `abs(x)` gives the magnitude of a number, which is its size without the sign.
 - A key has to exist before you can add to its value. `in` tests whether a key is in a dictionary, and `.get(key, default)` looks one up with a fallback.
 - `set()` makes an empty set. `{}` makes an empty dictionary, not a set.
 - A set holds each value once. `.add(x)` puts one in, and `x in some_set` tests for it.
