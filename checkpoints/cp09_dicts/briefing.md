@@ -88,7 +88,8 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - A key has to exist before you can add to its value. `in` tests whether a key is in a dictionary, and `.get(key, default)` looks one up with a fallback.
 - `set()` makes an empty set. `{}` makes an empty dictionary, not a set.
 - A set holds each value once. `.add(x)` puts one in, and `x in some_set` tests for it.
-- Sets have math: `a - b` is everything in `a` that isn't in `b`, and `.update(other)` adds all of another set's items. Sets have no order, so `sorted(some_set)` turns one into a sorted list.
+- Sets have math: `a - b` is everything in `a` that isn't in `b`, and `.update(other)` adds all of another set's items.
+- Sets have no order, so they can't be sorted in place. A list can sort itself with `.sort()`, as in Checkpoint 7. There is also a built-in `sorted(x)` that gives back a new sorted list from a list or a set, and `list(some_set)` turns a set into a list if you need one.
 - `pickle.dump(object, file)` writes and `pickle.load(file)` reads. Open the file with `"wb"` to write bytes and `"rb"` to read them.
 - A missing file raises `FileNotFoundError`, the same as in Checkpoint 6.
 - A good order: `species_for_depth` and `collection_score` are the quickest, then `census`, then `save_field_guide` and `load_field_guide`. `scan_creatures` takes the most thought, because it finds the species, changes the set, and builds the sorted list.

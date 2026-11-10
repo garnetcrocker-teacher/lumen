@@ -97,9 +97,12 @@ CATALOG = {
     "LEV": {"name": "Leviathan",      "points": 150, "low": 1200, "high": 10000},
 }
 
+BANNER_SECONDS = 3.0             # how long each "NEW SPECIES" banner stays on screen
+
 discovered = None                # the set of species codes found so far, loaded on the first frame
-toast_text = ""                  # the "NEW SPECIES" message on screen
-toast_until = 0.0                # engine.now() when that message disappears
+banner_queue = []                # "NEW SPECIES" banners waiting for their turn on screen
+banner_text = ""                 # the banner on screen right now
+banner_until = 0.0               # engine.now() when that banner disappears
 
 # --- BEGIN YOUR CODE (Checkpoint 9) -----------------------------------------
 
@@ -249,7 +252,7 @@ def frame(sub, screen):
     """The engine calls this ~60 times a second. New this week, and nothing
     to change here."""
     global creatures, this_dive_id, dive_id_ready
-    global discovered, toast_text, toast_until
+    global discovered, banner_text, banner_until
     update_creatures(creatures, engine.dt())
     creatures = cull_creatures(sub, creatures)
     if len(creatures) < CREATURE_TARGET:
@@ -266,10 +269,9 @@ def frame(sub, screen):
     found = [code for code in found if code in CATALOG]
     if len(found) > 0:
         save_field_guide(discovered)
-        toast_text = "NEW SPECIES:"
         for code in found:
-            toast_text += "  " + CATALOG[code]["name"] + " +" + str(CATALOG[code]["points"])
-        toast_until = engine.now() + 4.0
+            banner_queue.append("NEW SPECIES: " + CATALOG[code]["name"]
+                                + "   +" + str(CATALOG[code]["points"]))
         discovery_events(found)
 
     draw_sonar_rings(screen, sub)
@@ -338,9 +340,14 @@ def frame(sub, screen):
                          size=13, color=(150, 190, 210))
     engine.draw_hud_text(f"GUIDE VALUE  {collection_score(discovered)}", (16, 190),
                          size=13, color=(120, 140, 155))
-    if engine.now() < toast_until:
-        engine.draw_hud_text(toast_text, (engine.WIDTH // 2, 156), size=18,
-                             anchor="midtop", color=(240, 200, 100))
+    if engine.now() >= banner_until and len(banner_queue) > 0:
+        banner_text = banner_queue.pop(0)
+        banner_until = engine.now() + BANNER_SECONDS
+    seconds_left = banner_until - engine.now()
+    if seconds_left > 0:
+        fade = min(1.0, (BANNER_SECONDS - seconds_left) / 0.3, seconds_left / 0.5)
+        engine.draw_hud_text(banner_text, (engine.WIDTH // 2, 156), size=18,
+                             anchor="midtop", color=(240, 200, 100), alpha=int(255 * fade))
 
     handle_controls(sub)
 
