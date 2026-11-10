@@ -15,7 +15,7 @@ import os
 import json
 import random
 
-ENGINE_VERSION = "1.1"
+ENGINE_VERSION = "1.2"
 
 # ---------------------------------------------------------------------------
 # Headless mode.  check.py sets LUMEN_HEADLESS=1 so the autograder can import
@@ -268,21 +268,145 @@ def draw_ring(surface, pos, radius, color=(90, 170, 200), width=2):
     pygame.draw.circle(surface, color, (int(pos[0]), int(pos[1])), max(1, int(radius)), width)
 
 
-def draw_creature(surface, pos, facing=1):
+def _look_plain(s, x, y, side):
+    body = (70, 170, 150)
+    draw_glow(s, (x, y), 17, (40, 130, 110))
+    pygame.draw.ellipse(s, body, (x - 16, y - 8, 32, 16))
+    pygame.draw.polygon(s, body, [(x - 14 * side, y), (x - 26 * side, y - 8),
+                                  (x - 26 * side, y + 8)])
+    pygame.draw.circle(s, (225, 250, 240), (x + 8 * side, y - 2), 3)
+
+
+def _look_jelly(s, x, y, side):
+    t = now()
+    y += int(math.sin(t * 2.0 + x * 0.05) * 2)
+    draw_glow(s, (x, y), 18, (40, 80, 110))
+    for dx in (-8, -3, 3, 8):
+        sway = math.sin(t * 3.0 + dx) * 2.5
+        pygame.draw.lines(s, (120, 180, 210), False,
+                          [(x + dx, y + 3), (x + dx + sway, y + 11), (x + dx - sway, y + 19)], 1)
+    pygame.draw.ellipse(s, (150, 205, 230), (x - 12, y - 12, 24, 17))
+    pygame.draw.ellipse(s, (200, 235, 248), (x - 7, y - 9, 13, 7))
+
+
+def _look_squid(s, x, y, side):
+    body = (215, 120, 70)
+    draw_glow(s, (x, y), 17, (100, 55, 30))
+    for dy in (-4, 0, 4):
+        pygame.draw.line(s, (235, 150, 90), (x + 14 * side, y + dy), (x + 25 * side, y + dy * 2), 1)
+    pygame.draw.ellipse(s, body, (x - 16, y - 6, 32, 12))
+    pygame.draw.polygon(s, body, [(x - 14 * side, y), (x - 25 * side, y - 7), (x - 25 * side, y + 7)])
+    for dx in (-6, 0, 6):
+        pygame.draw.circle(s, (255, 230, 140), (x + dx * side, y + 2), 1)
+    pygame.draw.circle(s, (250, 245, 230), (x + 9 * side, y - 2), 2)
+
+
+def _look_angler(s, x, y, side):
+    body = (62, 72, 98)
+    lure = (x + 19 * side, y - 20)
+    pygame.draw.lines(s, (90, 100, 120), False,
+                      [(x + 6 * side, y - 9), (x + 12 * side, y - 22), lure], 2)
+    draw_glow(s, lure, 11, (150, 115, 50))
+    pygame.draw.circle(s, (255, 240, 170), lure, 3)
+    pygame.draw.ellipse(s, body, (x - 14, y - 11, 28, 22))
+    pygame.draw.polygon(s, body, [(x - 12 * side, y), (x - 24 * side, y - 8), (x - 24 * side, y + 8)])
+    for k in range(4):
+        bx = x + (8 + k * 3) * side
+        pygame.draw.polygon(s, (235, 235, 225), [(bx, y + 4), (bx + side, y - 2), (bx + 2 * side, y + 4)])
+    pygame.draw.circle(s, (240, 220, 140), (x + 4 * side, y - 5), 3)
+
+
+def _look_viper(s, x, y, side):
+    body = (70, 140, 105)
+    draw_glow(s, (x, y), 18, (25, 70, 55))
+    pygame.draw.polygon(s, body, [(x - 24 * side, y), (x - 37 * side, y - 7), (x - 37 * side, y + 7)])
+    pygame.draw.polygon(s, body, [(x - 6 * side, y - 5), (x + 2 * side, y - 13), (x + 7 * side, y - 5)])
+    pygame.draw.ellipse(s, body, (x - 26, y - 5, 52, 10))
+    for dx in range(-16, 17, 8):
+        pygame.draw.circle(s, (160, 240, 230), (x + dx, y + 3), 1)
+    for k in range(3):
+        bx = x + (22 + k * 3) * side
+        pygame.draw.polygon(s, (240, 240, 230), [(bx, y + 4), (bx + side, y - 1), (bx + 2 * side, y + 4)])
+    pygame.draw.circle(s, (240, 220, 120), (x + 16 * side, y - 1), 2)
+
+
+def _look_gulper(s, x, y, side):
+    t = now()
+    points = []
+    for i in range(9):
+        wave = math.sin(t * 3.0 + i * 0.7 + x * 0.03) * 3 * (i / 8 + 0.3)
+        points.append((x + (12 - i * 6) * side, y + wave))
+    draw_glow(s, (x, y), 20, (55, 32, 70))
+    draw_glow(s, points[-1], 8, (120, 55, 85))
+    for i in range(8, -1, -1):
+        pygame.draw.circle(s, (105, 65, 135), (int(points[i][0]), int(points[i][1])), max(2, int(8 - i * 0.7)))
+    pygame.draw.polygon(s, (55, 25, 75), [(x + 14 * side, y - 7), (x + 28 * side, y - 1), (x + 14 * side, y + 9)])
+    pygame.draw.circle(s, (235, 225, 240), (x + 8 * side, y - 4), 2)
+
+
+def _look_fangtooth(s, x, y, side):
+    body = (120, 60, 50)
+    draw_glow(s, (x, y), 18, (70, 30, 20))
+    pygame.draw.polygon(s, body, [(x - 13 * side, y), (x - 25 * side, y - 9), (x - 25 * side, y + 9)])
+    pygame.draw.ellipse(s, body, (x - 15, y - 11, 30, 22))
+    pygame.draw.polygon(s, (90, 40, 35), [(x + 10 * side, y + 2), (x + 22 * side, y + 6), (x + 12 * side, y + 11)])
+    for k in range(4):
+        bx = x + (11 + k * 3) * side
+        pygame.draw.polygon(s, (245, 245, 235), [(bx, y + 2), (bx + side, y - 5), (bx + 2 * side, y + 2)])
+    pygame.draw.circle(s, (240, 230, 150), (x + 6 * side, y - 4), 3)
+    pygame.draw.circle(s, (30, 20, 20), (x + 7 * side, y - 4), 1)
+
+
+def _look_leviathan(s, x, y, side):
+    body = (22, 32, 42)
+    draw_glow(s, (x, y), 44, (6, 28, 34))
+    pygame.draw.polygon(s, body, [(x - 46 * side, y), (x - 78 * side, y - 22), (x - 70 * side, y),
+                                  (x - 78 * side, y + 22)])
+    for k in range(5):
+        bx = x - 30 * side + k * 14 * side
+        pygame.draw.polygon(s, (36, 52, 64), [(bx, y - 18), (bx + 6 * side, y - 30), (bx + 12 * side, y - 18)])
+    pygame.draw.ellipse(s, body, (x - 50, y - 20, 100, 40))
+    pygame.draw.polygon(s, (10, 14, 20), [(x + 36 * side, y - 4), (x + 58 * side, y + 4), (x + 36 * side, y + 18)])
+    for k in range(4):
+        bx = x + (38 + k * 5) * side
+        pygame.draw.polygon(s, (225, 225, 215), [(bx, y + 4), (bx + side, y - 2), (bx + 2 * side, y + 4)])
+    draw_glow(s, (x + 28 * side, y - 6), 11, (110, 20, 20))
+    pygame.draw.circle(s, (255, 90, 80), (x + 28 * side, y - 6), 3)
+
+
+def _look_phantom(s, x, y, side):
+    body = (185, 200, 212)
+    draw_glow(s, (x, y), 22, (60, 85, 110))
+    pygame.draw.polygon(s, body, [(x - 28 * side, y), (x - 43 * side, y - 12), (x - 36 * side, y),
+                                  (x - 43 * side, y + 12)])
+    pygame.draw.polygon(s, body, [(x - 2 * side, y - 7), (x - 8 * side, y - 20), (x - 15 * side, y - 7)])
+    pygame.draw.polygon(s, body, [(x + 4 * side, y + 6), (x - 4 * side, y + 16), (x - 9 * side, y + 6)])
+    pygame.draw.polygon(s, body, [(x + 31 * side, y + 1), (x + 12 * side, y - 8), (x - 14 * side, y - 8),
+                                  (x - 28 * side, y - 3), (x - 28 * side, y + 3), (x - 12 * side, y + 8),
+                                  (x + 14 * side, y + 8)])
+    pygame.draw.circle(s, (40, 50, 70), (x + 19 * side, y - 2), 2)
+    for k in range(3):
+        pygame.draw.line(s, (130, 150, 170), (x + (8 - k * 3) * side, y - 3), (x + (7 - k * 3) * side, y + 3), 1)
+
+
+_CREATURE_LOOKS = {"JLY": _look_jelly, "SQD": _look_squid, "ANG": _look_angler,
+                   "VIP": _look_viper, "GUL": _look_gulper, "FNG": _look_fangtooth,
+                   "LEV": _look_leviathan, "PHT": _look_phantom}
+
+
+def draw_creature(surface, pos, facing=1, kind=""):
     """Draw one creature at the screen position pos. facing is 1 if it is
-    swimming right and -1 if it is swimming left. Creatures off the edge of
-    the window are skipped for you. Drawn on the world surface, so the dark
-    hides it until your light (or the daylight near the surface) finds it."""
+    swimming right and -1 if it is swimming left. kind is the creature's
+    three-letter species code from the field guide ("JLY", "SQD", ...) and
+    picks its look; leave it out, or give a code it doesn't know, and you get
+    a plain fish. Creatures off the edge of the window are skipped for you.
+    Drawn on the world surface, so the dark hides it until your light (or the
+    daylight near the surface) finds it."""
     x, y = int(pos[0]), int(pos[1])
-    if not (-60 <= x <= WIDTH + 60 and -60 <= y <= HEIGHT + 60):
+    if not (-130 <= x <= WIDTH + 130 and -130 <= y <= HEIGHT + 130):
         return
     side = 1 if facing >= 0 else -1
-    body = (70, 170, 150)
-    draw_glow(surface, (x, y), 17, (40, 130, 110))
-    pygame.draw.ellipse(surface, body, (x - 16, y - 8, 32, 16))
-    pygame.draw.polygon(surface, body, [(x - 14 * side, y), (x - 26 * side, y - 8),
-                                        (x - 26 * side, y + 8)])
-    pygame.draw.circle(surface, (225, 250, 240), (x + 8 * side, y - 2), 3)
+    _CREATURE_LOOKS.get(kind, _look_plain)(surface, x, y, side)
 
 
 def _hud_surface():

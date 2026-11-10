@@ -25,8 +25,8 @@ import random
 
 import engine
 
-if engine.ENGINE_VERSION < "1.1":
-    raise SystemExit("This checkpoint needs the engine.py that came with it (version 1.1 or newer). "
+if engine.ENGINE_VERSION < "1.2":
+    raise SystemExit("This checkpoint needs the engine.py that came with it (version 1.2 or newer). "
                      "Download engine.py again and replace yours.")
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

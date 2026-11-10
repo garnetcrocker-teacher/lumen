@@ -145,7 +145,7 @@ proctored module tests.
 | **cp07_lists** | Oct 15, 20, 22 | 7 - Lists & Tuples | `def` line + docstring + placeholder body again. Creatures are `(x, depth, speed)` tuples in one provided `creatures` list. Six functions: `spawn_creatures(sub, count)` builds a list with `append` and the `random` module; `distance_to_creature(sub, creature)` indexes or unpacks a tuple and redoes the Pythagorean distance, called from two other functions; `update_creatures(creatures, seconds)` loops by index and rebuilds each tuple in place, since tuples are immutable; `cull_creatures(sub, creatures)` filters into a new list (no remove-while-iterating); `sonar_contacts(sub, creatures)` filters by a power-scaled range, then sorts; `draw_creatures(screen, sub, creatures)` loops, unpacks, and finally uses `world_x_to_screen`, with `facing` from the sign of the speed. `frame()` is provided and runs update/cull/spawn around the sub, so the endless world keeps a small crowd near the player | 22 checks: spawn count, tuple shape, bounds on both sides of `sub.x`, depth floor, speed range, randomness; distance in every direction; in-place update; cull by straight-line distance incl. runs of far creatures; sonar sorted, power-scaled, depth counted; draw position, screen argument, and facing |
 | **cp08_strings** | Oct 27 | 8 - More About Strings | `def` + docstring + placeholder again. Five functions behind two game features. Dive IDs: `clean_name(raw)` tidies a typed pilot name (strip, collapse whitespace, capitalize each word with an index and a slice, `"Unknown"` if blank), `make_dive_id(name, number)` builds `NR-0007` (initials, hyphen, zero-padded f-string), `parse_dive_id(dive_id)` reads it back as `(initials, int)` or `None` using negative slices and `isalpha`/`isupper`/`isdigit`. Surface transmissions: `unwrap_transmission(packet)` strips `>>...<<` with `startswith`/`endswith` and a slice (`None` if damaged), `decode_transmission(message, shift)` is a Caesar shift back using a loop over the string, `find`, `%`, and case handling. `frame()` shows `DIVE NR-0007` top right (red `DIVE ID ERROR` if the student's own functions disagree) and a provided radio that fades decoded messages on and off the bottom of the screen, so a wrong decoder shows as gibberish. Messages are event driven (a new sonar contact, light off in the dark, oxygen/hull/battery/base alerts) plus random chatter from three callers; about one friendly packet in ten is damaged to show `SIGNAL LOST` | 23 checks: name cleanup cases, ID format/padding/initials, parse valid/invalid shapes and characters and round trip, unwrap valid/damaged/inner `<>`, decode basic/wraparound/case/non-letters/shift 0, and one end-to-end check that sends UNKNOWN calls through `radio.send`/`next_packet` and decodes them at all 25 shifts |
 | **cp09_dicts** | Oct 29, Nov 3 | 9 - Dictionaries & Sets | `def` + docstring + placeholder again. A field guide: provided `CATALOG` (code -> `{name, points, low, high, speed_low, speed_high}`), a `STATION_RECORDS` set, a `discovered` set, and `field_guide.dat`. Seven functions: `species_for(depth, speed)` loops a nested dict for the entry whose depth band and speed band both hold the creature (depth bands overlap, speed separates them); `census(creatures)` counts species into a dict; `scan_creatures(sub, creatures, discovered)` finds species within `SCAN_RANGE_M`, adds new ones to the passed-in set and returns them sorted (the reference solution adds each code to the set as it finds it, so repeats skip themselves, and finishes with `list.sort()` from cp07; the briefing mentions `sorted()` and `list(some_set)` as extra knowledge); `collection_score(discovered)` sums points through the dict; `compare_guides(mine, station)` returns a dict of four sets (`&`, `-`, `-`, `|`) against the station's records; `save_field_guide`/`load_field_guide` use `pickle` in binary mode, with an empty set when the file is missing. `frame()` shows the guide count and value, the station comparison counts, a NEARBY census line, and a banner when a species is found | 29 checks: species by depth and speed (edges, negative speeds, overlap), census counts with no zero entries, scan range/dedupe/sorted/mutates the set, scores, the four `compare_guides` sets (plus identical/empty guides, inputs unchanged), real pickle file, round trip, missing file, overwrite |
-| **cp10_classes** | Nov 5, 10, 12 | 10 - Classes & OOP | `class Creature` (`__init__`, `update`, `draw`, `distance_to`); `class Submarine`; convert list-of-dicts -> list-of-objects | objects constructed; methods return/behave correctly |
+| **cp10_classes** | Nov 5, 10, 12 | 10 - Classes & OOP | Class and `def` lines + docstrings given. Two student classes and one function: `Creature` (`__init__` stores x/depth/speed and `kind` from cp09's `species_for`, `distance_to(sub)`, `update(seconds)`, `draw(screen, sub)` calling `engine.draw_creature(..., kind)`, `__str__`), `Sonar` (`__init__`, `update(sub, seconds)` tracks still time, `range_m(power)` with a quiet bonus), and `spawn_creatures` returning `Creature` objects. Provided: a `Game` class (all the loose globals in one object), species looks in the engine, a TRACKING line using `__str__`, the sonar range ring and quiet-bonus HUD | 25 checks: attributes and `kind` (via `species_for`), distance with depth, update mutates in place and objects stay independent, `__str__` format and rounding, `draw` position/facing/kind (engine call recorded), Sonar init/still time/reset on x or depth/`STILL_MOVE_M`/cap/power, spawn objects/sides/limits |
 | **cp11_inheritance** | Nov 17 | 11 - Inheritance | `Jellyfish`, `Anglerfish`, `Leviathan` subclasses; override `update`/`draw`; `super().__init__` | subclass behavior differs; `isinstance` checks; base still works |
 | **cp12_recursion** | Nov 19 | 12 - Recursion | Recursive trench generator (shrinking depth budget) OR recursive sonar flood-fill of a cavern | base case terminates; bounded depth; output shape correct |
 | **Final** | Dec 1, 3 | - | Pick 1-2 from a feature menu + README mapping features to modules | chosen feature works; full loop runs end to end |
@@ -792,6 +792,76 @@ guide.
 Its docstring used to promise a Module 9 rewrite; that line was removed because
 the species bands, not the zone names, are what cp09 teaches.
 
+### Classes (`Creature`, `Sonar`, `spawn_creatures`) - cp10's design
+
+Roadmap and choices (agreed with the instructor): two student classes, `Creature`
+and `Sonar`, plus `spawn_creatures` rebuilt for objects, about nine short methods.
+`Game` is a provided class, not a student one, and `Radio` stays a module for now
+(converting it is deferred). cp11 is a lighter addendum due at the same time as
+cp10 (subclasses of `Creature`), so cp10 carries the heavier lift.
+
+Chapter 10 mapping: 10.1 is the briefing's opening (procedural tuples and parallel
+functions vs. an object that owns its data), 10.2 is `__init__`/`self`/attributes/
+methods/`__str__`, 10.3 is lists of objects (`spawn_creatures`, the provided
+`Game.creatures`) and passing objects to methods (`distance_to(sub)`), 10.4 is the
+"Why these two classes?" paragraph (find the things, what they know, what they do).
+No UML or CRC cards, no name-mangled private attributes, no accessors/mutators
+(pickling a custom object adds little over cp09's set, so it is skipped). Not used:
+class attributes, `@property`, inheritance (cp11).
+
+Pasting: the creature stops being a tuple, so cp07's functions and cp09's `census`
+and `scan_creatures` no longer paste in. The carried cp09 references were rewritten
+to read `creature.kind` and call `creature.distance_to(sub)` (so they use the
+student's own class), the cp07 region was dropped (its jobs are methods now), and
+the briefing and docstring say so plainly. Carried cp08 and earlier are unchanged.
+Most students pick up from the provided file anyway.
+
+Species looks: `engine.draw_creature(surface, pos, facing=1, kind="")` is now
+engine 1.2 with a distinct look per code (jelly bell with swaying tentacles, orange
+squid, angler with glowing lure, viperfish, gulper eel with a glowing tail, fangtooth,
+a large dark Leviathan with a red eye, pale Phantom Shark); an unknown or empty kind
+gets the old plain fish. `radio.py` now requires engine 1.2 (older checkpoints in the
+repo were re-synced to it; the copies already on Canvas still say 1.1). The off-screen
+skip margin grew to 130 px so the Leviathan does not pop in.
+
+Stay-still sonar (the "reward being quiet" idea): `Sonar.update` accumulates
+`still_seconds` while the sub moved less than `STILL_MOVE_M` (0.01 m) since the last
+frame, and resets it to 0 on any movement, sideways or in depth. `range_m(power)` is
+`base * power / 100 * (1 + QUIET_BONUS * min(still / QUIET_SECONDS, 1))` with
+`QUIET_SECONDS = 6` and `QUIET_BONUS = 0.5`, so a base of 120 m gives 150 m after 3 s
+and 180 m after 6 s. The provided frame uses it for the CONTACTS count, the NEARBY
+census, the radio's "contact" and chatter distances, and a dim ring drawn at the real
+range. The left HUD shows `SONAR RANGE` and either `QUIET BONUS +n%` or `HOLD STILL FOR
+MORE RANGE`. Creatures spawn 130 to 240 m out, so the quiet bonus (up to 180 m) is
+the difference between hearing a spawn and not. The radio's exact distances were left
+alone on purpose (students wrote that earlier). Ideas for cp11: the Leviathan hunts
+the light or the sub's noise, and `UNKNOWN` gets louder when the sub is moving.
+
+`Game` (provided) holds `creatures`, `sonar`, `discovered`, the dive ID and the banner
+queue, and has `step_creatures` (update, cull, spawn), `sonar_range`, `add_banner`,
+and `draw_banner`. It is created on the first `frame()` (a module-level `game = None`),
+because it needs the student's `Sonar` and `load_field_guide`. `distance_of(sub,
+creature)` treats a non-number from `distance_to` as very far away, and
+`Game.sonar_range` falls back to the plain reach if `range_m` returns a non-number, so
+an unfinished method shows a quiet HUD instead of a traceback. An unfinished
+`__init__` (no `kind`/`x` attribute) still raises a normal AttributeError in the
+student's own class, which names the missing attribute.
+
+`check.py` (25 checks, solution 25/25, stub 0/25): `species_for` is swapped for the
+reference table (and, in one check, for a stand-in that returns "TEST") so a Checkpoint 9
+bug does not fail the `Creature` checks and so `kind` is proven to come from the
+function. `draw` is checked by replacing `engine.draw_creature` with a recorder that
+has the same signature, so positional or keyword calls both work. A 21-mutant run
+(hardcoded or swapped-argument kind, distance without depth or sqrt, `update`
+returning instead of mutating or ignoring seconds or moving depth, `__str__` without
+rounding, wrong facing, kind left out of the draw call, swapped screen axes, still time
+never resetting, x-only movement, `>` for `<`, no cap, ignoring power, counting the
+first call, bonus added instead of multiplied, one-sided or tuple or unclamped spawns)
+lost points on every mutant. Headless real-loop runs showed distinct looks, banners,
+the sonar range growing 119 to 172 m over six still seconds, and the stub running
+without a crash (no creatures spawn from the stub).
+
+
 ### Sonar - what it's for, and where it's going
 
 cp04's sonar sweep isn't meant to stay decoration. The design intent is a
@@ -974,6 +1044,7 @@ every checkpoint, same as `check.py` always has been. No sync rework needed.
 
 - [x] `engine.py` v1.0 - window, loop, keyboard, ocean/darkness rendering, sub systems sim, HUD (pilot / target-depth line / ballast->dive-rate / power), dive-plan I/O, `draw_tick` (optional color arg from cp04 on), `draw_ring`, `draw_hud_text` (dashboard layer composited on top of the darkness so status readouts never get dimmed - see below), `play_tone`/`wait` (synthesized beeps + pause, from cp04 on - no-ops under `LUMEN_HEADLESS`)
 - [x] `cp02_io`, `cp03_decisions`, `cp04_loops`, `cp05_functions`, `cp06_files`, `cp07_lists`, `cp08_strings`, `cp09_dicts` - complete (main + briefing + check + reference solution). cp08 and cp09 are built locally and not yet pushed to Canvas or GitHub
-- [ ] `cp10` - `cp12` - not built yet
+- [x] `cp10_classes` - first draft built locally (main + briefing + check + solution + `cp10_canvas_spec.json`), not yet pushed to Canvas or GitHub
+- [ ] `cp11` - not built yet (lighter addendum, due with cp10); `cp12` (recursion) is dropped, the final project takes its place
 - [ ] `solution/lumen_full.py` - the finished game for playtesting - not built yet
 - [ ] `tools/build_zips.py` - one-command per-checkpoint zip builder - not built yet
