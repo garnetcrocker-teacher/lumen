@@ -1,5 +1,5 @@
 """
-INSTRUCTOR REFERENCE - a correct Checkpoint 9 main.py (the six function bodies).
+INSTRUCTOR REFERENCE - a correct Checkpoint 9 main.py (the seven function bodies).
 Do not ship this to students.
 
 The sys.path shim lets this run from any working directory.
@@ -61,30 +61,39 @@ SCAN_RANGE_M = 40.0              # the scanner identifies creatures this close (
 GUIDE_PATH = "field_guide.dat"   # where the set of discovered species is saved
 
 # The field guide: one entry per species, keyed by its three-letter code.
-# "low" and "high" are the depths (meters) where that species lives: a creature
-# at depth d belongs to a species when low <= d < high.
+# A creature belongs to a species when BOTH bands hold it:
+#   "low" <= depth < "high"                      (meters)
+#   "speed_low" <= abs(speed) < "speed_high"     (meters per second)
+# The depth bands overlap, so one stretch of water holds several species. The
+# creature's speed tells them apart: drifters move under 2, swimmers 2 or more.
 CATALOG = {
-    "JLY": {"name": "Glass Jelly",    "points": 10,  "low": 0,    "high": 150},
-    "SQD": {"name": "Lantern Squid",  "points": 20,  "low": 150,  "high": 350},
-    "ANG": {"name": "Lure Angler",    "points": 35,  "low": 350,  "high": 600},
-    "VIP": {"name": "Viperfish",      "points": 50,  "low": 600,  "high": 900},
-    "GUL": {"name": "Gulper Eel",     "points": 80,  "low": 900,  "high": 1200},
-    "LEV": {"name": "Leviathan",      "points": 150, "low": 1200, "high": 10000},
+    "JLY": {"name": "Glass Jelly",   "points": 10,  "low": 0,    "high": 250,   "speed_low": 0, "speed_high": 2},
+    "SQD": {"name": "Lantern Squid", "points": 20,  "low": 0,    "high": 400,   "speed_low": 2, "speed_high": 100},
+    "ANG": {"name": "Lure Angler",   "points": 35,  "low": 250,  "high": 700,   "speed_low": 0, "speed_high": 2},
+    "VIP": {"name": "Viperfish",     "points": 50,  "low": 400,  "high": 900,   "speed_low": 2, "speed_high": 100},
+    "GUL": {"name": "Gulper Eel",    "points": 70,  "low": 700,  "high": 1200,  "speed_low": 0, "speed_high": 2},
+    "FNG": {"name": "Fangtooth",     "points": 80,  "low": 900,  "high": 1200,  "speed_low": 2, "speed_high": 100},
+    "LEV": {"name": "Leviathan",     "points": 150, "low": 1200, "high": 10000, "speed_low": 0, "speed_high": 2},
+    "PHT": {"name": "Phantom Shark", "points": 120, "low": 1200, "high": 10000, "speed_low": 2, "speed_high": 100},
 }
+
+# What the surface station already has on record. Anything you find that is not
+# in this set is new to science.
+STATION_RECORDS = {"JLY", "SQD", "ANG", "VIP"}
 
 BANNER_SECONDS = 3.0             # how long each "NEW SPECIES" banner stays on screen
 
 discovered = None                # the set of species codes found so far, loaded on the first frame
-banner_queue = []                # "NEW SPECIES" banners waiting for their turn on screen
+banner_queue = []                # banners waiting for their turn on screen
 banner_text = ""                 # the banner on screen right now
 banner_until = 0.0               # engine.now() when that banner disappears
 
 # --- BEGIN YOUR CODE (Checkpoint 9) -----------------------------------------
 
-def species_for_depth(depth):
+def species_for(depth, speed):
     for code in CATALOG:
         entry = CATALOG[code]
-        if entry["low"] <= depth < entry["high"]:
+        if entry["low"] <= depth < entry["high"] and entry["speed_low"] <= abs(speed) < entry["speed_high"]:
             return code
     return ""
 
@@ -92,7 +101,7 @@ def species_for_depth(depth):
 def census(creatures):
     counts = {}
     for creature in creatures:
-        code = species_for_depth(creature[1])
+        code = species_for(creature[1], creature[2])
         if code in counts:
             counts[code] += 1
         else:
@@ -104,7 +113,7 @@ def scan_creatures(sub, creatures, discovered):
     new_codes = []
     for creature in creatures:
         if distance_to_creature(sub, creature) <= SCAN_RANGE_M:
-            code = species_for_depth(creature[1])
+            code = species_for(creature[1], creature[2])
             if code not in discovered:
                 discovered.add(code)
                 new_codes.append(code)
@@ -117,6 +126,13 @@ def collection_score(discovered):
     for code in discovered:
         total += CATALOG[code]["points"]
     return total
+
+
+def compare_guides(mine, station):
+    return {"confirmed": mine & station,
+            "new_to_science": mine - station,
+            "leads": station - mine,
+            "all": mine | station}
 
 
 def save_field_guide(discovered, path=GUIDE_PATH):
@@ -197,15 +213,30 @@ def radio_events(sub, creatures, contact_count):
         sonar_distance = distance
     radio.chatter(sub.depth, sub.light_on, sonar_distance, side)
 
-def discovery_events(found):
-    """Call when the scanner finds new species. SURFACE logs them, and
-    something else is listening when the deepest one turns up."""
+def discovery_events(found, complete):
+    """Call when the scanner finds new species. SURFACE logs them and says
+    which ones are new to science, and something else is listening
+    when the deepest one turns up."""
     names = ""
     for code in found:
-        names += " " + CATALOG[code]["name"].upper() + "."
+        names += " " + CATALOG[code]["name"].upper()
+        if code not in STATION_RECORDS:
+            names += ", NEW TO SCIENCE"
+        names += "."
     if "LEV" in found:
         radio.send("UNKNOWN", "THAT ONE IS STILL SMALL.", urgent=True)
-    radio.send("SURFACE", "NEW SPECIES LOGGED:" + names, urgent=True)
+    text = "NEW SPECIES LOGGED:" + names
+    if complete:
+        text += " THE GUIDE IS COMPLETE."
+    radio.send("SURFACE", text, urgent=True)
+
+
+def report_count(report, key):
+    """How many species compare_guides put under this key, or 0 if it didn't."""
+    value = report.get(key)
+    if isinstance(value, (set, list)):
+        return len(value)
+    return 0
 
 # ============ end Provided: what the radio says, and when ===================
 
@@ -231,10 +262,15 @@ def frame(sub, screen):
     found = [code for code in found if code in CATALOG]
     if len(found) > 0:
         save_field_guide(discovered)
+        complete = set(CATALOG) <= discovered
         for code in found:
-            banner_queue.append("NEW SPECIES: " + CATALOG[code]["name"]
-                                + "   +" + str(CATALOG[code]["points"]))
-        discovery_events(found)
+            text = "NEW SPECIES: " + CATALOG[code]["name"] + "   +" + str(CATALOG[code]["points"])
+            if code not in STATION_RECORDS:
+                text += "   NEW TO SCIENCE"
+            banner_queue.append(text)
+        if complete:
+            banner_queue.append("FIELD GUIDE COMPLETE")
+        discovery_events(found, complete)
 
     draw_sonar_rings(screen, sub)
     draw_depth_ticks(screen, sub)
@@ -301,6 +337,15 @@ def frame(sub, screen):
     engine.draw_hud_text(f"FIELD GUIDE  {len(discovered)} / {len(CATALOG)}", (16, 172),
                          size=13, color=(150, 190, 210))
     engine.draw_hud_text(f"GUIDE VALUE  {collection_score(discovered)}", (16, 190),
+                         size=13, color=(120, 140, 155))
+    report = compare_guides(discovered, STATION_RECORDS)
+    if not isinstance(report, dict):
+        report = {}
+    engine.draw_hud_text(f"STATION CONFIRMED  {report_count(report, 'confirmed')}", (16, 214),
+                         size=13, color=(120, 140, 155))
+    engine.draw_hud_text(f"NEW TO SCIENCE  {report_count(report, 'new_to_science')}", (16, 232),
+                         size=13, color=(240, 200, 100))
+    engine.draw_hud_text(f"STATION LEADS  {report_count(report, 'leads')}", (16, 250),
                          size=13, color=(120, 140, 155))
     if engine.now() >= banner_until and len(banner_queue) > 0:
         banner_text = banner_queue.pop(0)

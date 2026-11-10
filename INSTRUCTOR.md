@@ -144,7 +144,7 @@ proctored module tests.
 | **cp06_files** | Oct 6, 8 | 6 - Files & Exceptions | Back to Module-4-style `def` line + docstring + placeholder body (`pass`/`return 0, 0.0, 0.0, 0.0`) - cp05's bare-comment "write your own def line" was specific to a module about defining functions, not a new permanent style. Three functions: `save_dive_log(pilot, depth, alive, path)` appends one CSV row per dive (`pilot,depth,outcome`) to `dive_log.csv`, writing a header first if the file doesn't exist yet (`os.path.exists`, not an exception - append mode never raises `FileNotFoundError`); `load_dive_stats(path)` reads that same log back and returns `(count, average, minimum, maximum)` as a 4-tuple, wrapping the read in `try`/`except FileNotFoundError` for a fresh install and each row's depth conversion in its own `try`/`except ValueError` to skip a corrupted line instead of crashing; `save_best_dive(pilot, depth, alive, path)` reads a *second* file, `best_dive.txt`, wrapping that read in `try`/`except FileNotFoundError` too, and only overwrites it - in write mode (`"w"`) - when this dive is both `alive` and deeper than whatever depth it just read back out. Most dives leave the file untouched, so this is a read-compare-then-maybe-write, a genuinely different shape from `save_dive_log`'s unconditional append. All three are called from provided (not student-written) intake/post-dive wiring; `engine.run()` returns the final `sub` so `main.py` can log how the dive ended | header written exactly once, never duplicated on later calls; correct `SURVIVED`/`LOST` outcome; `load_dive_stats()`'s count/average/min/max all checked against several out-of-order logged depths, not just the first or last row, plus `(0, 0.0, 0.0, 0.0)` on a missing file and a corrupted row skipped without crashing; `save_best_dive()` checked to set the record on the first survived dive, leave it alone against both a shallower survived dive and a deeper *unsurvived* one, and overwrite it only when a later dive is both alive and deeper |
 | **cp07_lists** | Oct 15, 20, 22 | 7 - Lists & Tuples | `def` line + docstring + placeholder body again. Creatures are `(x, depth, speed)` tuples in one provided `creatures` list. Six functions: `spawn_creatures(sub, count)` builds a list with `append` and the `random` module; `distance_to_creature(sub, creature)` indexes or unpacks a tuple and redoes the Pythagorean distance, called from two other functions; `update_creatures(creatures, seconds)` loops by index and rebuilds each tuple in place, since tuples are immutable; `cull_creatures(sub, creatures)` filters into a new list (no remove-while-iterating); `sonar_contacts(sub, creatures)` filters by a power-scaled range, then sorts; `draw_creatures(screen, sub, creatures)` loops, unpacks, and finally uses `world_x_to_screen`, with `facing` from the sign of the speed. `frame()` is provided and runs update/cull/spawn around the sub, so the endless world keeps a small crowd near the player | 22 checks: spawn count, tuple shape, bounds on both sides of `sub.x`, depth floor, speed range, randomness; distance in every direction; in-place update; cull by straight-line distance incl. runs of far creatures; sonar sorted, power-scaled, depth counted; draw position, screen argument, and facing |
 | **cp08_strings** | Oct 27 | 8 - More About Strings | `def` + docstring + placeholder again. Five functions behind two game features. Dive IDs: `clean_name(raw)` tidies a typed pilot name (strip, collapse whitespace, capitalize each word with an index and a slice, `"Unknown"` if blank), `make_dive_id(name, number)` builds `NR-0007` (initials, hyphen, zero-padded f-string), `parse_dive_id(dive_id)` reads it back as `(initials, int)` or `None` using negative slices and `isalpha`/`isupper`/`isdigit`. Surface transmissions: `unwrap_transmission(packet)` strips `>>...<<` with `startswith`/`endswith` and a slice (`None` if damaged), `decode_transmission(message, shift)` is a Caesar shift back using a loop over the string, `find`, `%`, and case handling. `frame()` shows `DIVE NR-0007` top right (red `DIVE ID ERROR` if the student's own functions disagree) and a provided radio that fades decoded messages on and off the bottom of the screen, so a wrong decoder shows as gibberish. Messages are event driven (a new sonar contact, light off in the dark, oxygen/hull/battery/base alerts) plus random chatter from three callers; about one friendly packet in ten is damaged to show `SIGNAL LOST` | 23 checks: name cleanup cases, ID format/padding/initials, parse valid/invalid shapes and characters and round trip, unwrap valid/damaged/inner `<>`, decode basic/wraparound/case/non-letters/shift 0, and one end-to-end check that sends UNKNOWN calls through `radio.send`/`next_packet` and decodes them at all 25 shifts |
-| **cp09_dicts** | Oct 29, Nov 3 | 9 - Dictionaries & Sets | `def` + docstring + placeholder again. A field guide: provided `CATALOG` (code -> `{name, points, low, high}`), a `discovered` set, and `field_guide.dat`. Six functions: `species_for_depth(depth)` loops a nested dict for the band holding the depth; `census(creatures)` counts species into a dict; `scan_creatures(sub, creatures, discovered)` finds species within `SCAN_RANGE_M`, adds new ones to the passed-in set and returns them sorted (the reference solution adds each code to the set as it finds it, so repeats skip themselves, and finishes with `list.sort()` from cp07; the briefing mentions `sorted()` and `list(some_set)` as extra knowledge); `collection_score(discovered)` sums points through the dict; `save_field_guide`/`load_field_guide` use `pickle` in binary mode, with an empty set when the file is missing. `frame()` shows the guide count and value on the left, a NEARBY census line, and a banner when a species is found | 20 checks: band edges, census counts with no zero entries, scan range/dedupe/sorted/mutates the set, scores, real pickle file, round trip, missing file, overwrite |
+| **cp09_dicts** | Oct 29, Nov 3 | 9 - Dictionaries & Sets | `def` + docstring + placeholder again. A field guide: provided `CATALOG` (code -> `{name, points, low, high, speed_low, speed_high}`), a `STATION_RECORDS` set, a `discovered` set, and `field_guide.dat`. Seven functions: `species_for(depth, speed)` loops a nested dict for the entry whose depth band and speed band both hold the creature (depth bands overlap, speed separates them); `census(creatures)` counts species into a dict; `scan_creatures(sub, creatures, discovered)` finds species within `SCAN_RANGE_M`, adds new ones to the passed-in set and returns them sorted (the reference solution adds each code to the set as it finds it, so repeats skip themselves, and finishes with `list.sort()` from cp07; the briefing mentions `sorted()` and `list(some_set)` as extra knowledge); `collection_score(discovered)` sums points through the dict; `compare_guides(mine, station)` returns a dict of four sets (`&`, `-`, `-`, `|`) against the station's records; `save_field_guide`/`load_field_guide` use `pickle` in binary mode, with an empty set when the file is missing. `frame()` shows the guide count and value, the station comparison counts, a NEARBY census line, and a banner when a species is found | 29 checks: species by depth and speed (edges, negative speeds, overlap), census counts with no zero entries, scan range/dedupe/sorted/mutates the set, scores, the four `compare_guides` sets (plus identical/empty guides, inputs unchanged), real pickle file, round trip, missing file, overwrite |
 | **cp10_classes** | Nov 5, 10, 12 | 10 - Classes & OOP | `class Creature` (`__init__`, `update`, `draw`, `distance_to`); `class Submarine`; convert list-of-dicts -> list-of-objects | objects constructed; methods return/behave correctly |
 | **cp11_inheritance** | Nov 17 | 11 - Inheritance | `Jellyfish`, `Anglerfish`, `Leviathan` subclasses; override `update`/`draw`; `super().__init__` | subclass behavior differs; `isinstance` checks; base still works |
 | **cp12_recursion** | Nov 19 | 12 - Recursion | Recursive trench generator (shrinking depth budget) OR recursive sonar flood-fill of a cavern | base case terminates; bounded depth; output shape correct |
@@ -712,55 +712,81 @@ is saved as `archive/cp08_check_202630.py`; copy it over `checkpoints/cp08_strin
 to regrade that term's students exactly as graded. Under the new check, Fusek, Gerald, and
 Spencer would each lose a point; their 202630 grades were left alone.
 
-### The field guide (`species_for_depth`/`census`/`scan_creatures`/`collection_score`/`save_field_guide`/`load_field_guide`) - cp09's design
+### The field guide (`species_for`/`census`/`scan_creatures`/`collection_score`/`compare_guides`/`save_field_guide`/`load_field_guide`) - cp09's design
 
 `def` lines and docstrings given again. The creature stays a `(x, depth, speed)`
-tuple, so cp07's functions still paste in. Species is a pure function of depth:
-`CATALOG` is a dict of dicts (`name`, `points`, `low`, `high`), and a creature
-belongs to the entry whose band holds its depth. Six species: `JLY` 0-150,
-`SQD` 150-350, `ANG` 350-600, `VIP` 600-900, `GUL` 900-1200, `LEV` 1200+. The
-hull is rated for 1000 m and loses integrity past that, so the Leviathan band
-is deliberately beyond the rating: the last species is a gamble, not a stroll.
-The codes line up with cp11's subclasses.
+tuple, so cp07's functions still paste in. Species is a pure function of depth
+AND speed, which is how bands can overlap without storing a species field (that
+would change the tuple and break pasted cp07 code). `CATALOG` is a dict of dicts
+(`name`, `points`, `low`, `high`, `speed_low`, `speed_high`), and a creature belongs
+to the entry where `low <= depth < high` and `speed_low <= abs(speed) < speed_high`.
+Eight species in a depth-by-speed grid (drifters under 2 m/s, swimmers 2 or more):
 
-Dictionaries do the lookup (`species_for_depth`, `collection_score`) and the
-counting (`census`, with the add-the-key-first step). Sets do `discovered`:
-`scan_creatures` mutates the set it is handed and returns the new codes sorted,
-which is also the only reliable way to test an unordered set. `pickle` covers
-section 9.3: `save_field_guide`/`load_field_guide` write and read a whole set in
-`"wb"`/`"rb"` mode, so progress persists between runs and the guide fills in
-across dives. A missing file raises `FileNotFoundError`, the cp06 pattern again.
+| Depth (m) | Drifters | Swimmers |
+|---|---|---|
+| 0-250 | `JLY` Glass Jelly (10) | `SQD` Lantern Squid, 0-400 (20) |
+| 250-700 | `ANG` Lure Angler (35) | `SQD` until 400, then `VIP` Viperfish 400-900 (50) |
+| 700-1200 | `GUL` Gulper Eel (70) | `VIP` until 900, then `FNG` Fangtooth 900-1200 (80) |
+| 1200+ | `LEV` Leviathan (150) | `PHT` Phantom Shark (120) |
+
+The bands partition every (depth, speed) pair exactly once (verified by brute force),
+so there is never an ambiguous or empty result. Overlap and randomness come from
+`spawn_creatures`, which already gives each creature a random speed: the species mix
+at a depth changes every dive. The hull is rated for 1000 m, so the 1200+ species
+are deliberately beyond the rating: the last ones are a gamble, not a stroll. The
+codes line up with cp11's subclasses (cp10's `Creature` will store a `kind` chosen
+by this same depth-and-speed rule at spawn).
+
+Dictionaries do the lookup (`species_for`, `collection_score`) and the counting
+(`census`, with the add-the-key-first step). Sets do `discovered`: `scan_creatures`
+mutates the set it is handed and returns the new codes sorted, which is also the
+only reliable way to test an unordered set. `compare_guides` is the set-math
+function: it compares `discovered` against the provided `STATION_RECORDS`
+(`{"JLY", "SQD", "ANG", "VIP"}`, the shallow species) and returns
+`{"confirmed": mine & station, "new_to_science": mine - station,
+"leads": station - mine, "all": mine | station}`. `pickle` covers section 9.3:
+`save_field_guide`/`load_field_guide` write and read a whole set in `"wb"`/`"rb"`
+mode, so progress persists between runs and the guide fills in across dives. A
+missing file raises `FileNotFoundError`, the cp06 pattern again.
 
 Wiring lives in `frame()`: the set is loaded on the first frame (and replaced
 with an empty set if a placeholder returns something else, so the untouched stub
 still runs), saved whenever a scan finds something, and shown as `FIELD GUIDE
-n / 6`, `GUIDE VALUE`, a `NEARBY` census line (only creatures sonar can hear, so it
-doesn't spoil species the player hasn't met), and a banner queue: each new species gets its own
-three second banner with a short fade, and banners stacked up by back-to-back finds wait
-their turn instead of replacing each other. Saving from `frame()` instead of after
-`engine.run()` keeps it out of the cp02 section students paste over.
+n / 8`, `GUIDE VALUE`, three station lines (`STATION CONFIRMED`, `NEW TO SCIENCE`,
+`STATION LEADS`, read through the provided `report_count` helper), a `NEARBY` census
+line (only creatures sonar can hear, so it doesn't spoil species the player hasn't
+met), and a banner queue: each new species gets its own three second banner with a
+short fade, species the station has no record of carry a `NEW TO SCIENCE` tag, and
+finding the last species queues a `FIELD GUIDE COMPLETE` banner. Banners stacked up
+by back-to-back finds wait their turn instead of replacing each other. Saving from
+`frame()` instead of after `engine.run()` keeps it out of the cp02 section students
+paste over.
 
 Student-bug guards, same idea as cp08: a `scan_creatures` result that isn't a list
-or holds codes not in `CATALOG` is ignored, and a `census` result that isn't a dict
-is treated as empty, so a wrong return type shows a quiet HUD instead of a
+or holds codes not in `CATALOG` is ignored, a `census` result that isn't a dict is
+treated as empty, and a `compare_guides` result that isn't a dict (or has missing or
+non-set values) counts as 0, so a wrong return type shows a quiet HUD instead of a
 traceback in `frame()`. Exceptions raised inside a student's own function still
 surface normally.
 
-Radio tie-in: `discovery_events(found)` (provided) has SURFACE log each new species,
-and if the Leviathan is found, `UNKNOWN` adds "THAT ONE IS STILL SMALL." Both are
-urgent sends so a rare event is never lost to a full queue.
+Radio tie-in: `discovery_events(found, complete)` (provided) has SURFACE log each new
+species ("GULPER EEL, NEW TO SCIENCE."), adds "THE GUIDE IS COMPLETE." when the set
+covers `CATALOG`, and if the Leviathan is found, `UNKNOWN` adds "THAT ONE IS STILL
+SMALL." These are urgent sends so a rare event is never lost to a full queue. It is
+one SURFACE message per discovery on purpose: each radio message holds for several
+seconds, so a separate station message made the Leviathan line arrive 20+ seconds late.
 
-`check.py` swaps in reference `species_for_depth` and `distance_to_creature` for
-the census and scan tests, so one bug does not fail several checks. It writes
-the pickle file to a temp directory and reads it back with `pickle.load` itself,
-so a text file that merely looks right fails. Twenty checks, eighteen mutants
-caught (inclusive upper edge, exclusive lower edge, returning the entry,
-no increment, zero entries, list instead of dict, wrong range, x-only distance,
-no update, returning all in range, unsorted, rebinding instead of mutating,
-count instead of points, max instead of sum, text instead of pickle, append
-mode, `None` for a missing file, list instead of set). Solution 20/20, stub 0/20,
-and a real-loop run discovered four species, saved the file, and showed the
-banner and HUD lines.
+`check.py` swaps in reference `species_for` and `distance_to_creature` for the
+census and scan tests, so one bug does not fail several checks. It writes the
+pickle file to a temp directory and reads it back with `pickle.load` itself, so a
+text file that merely looks right fails. 29 checks; a mutation run (no `abs`,
+inclusive speed or depth upper edge, `>` on the low speed edge, depth-only species,
+depth-only census or scan, unsorted scan, wrong scan range, `compare_guides`
+mutating its input, swapped leads, `&` instead of `|`, lists instead of sets, wrong
+points, `None` for a missing file) lost points on every mutant. Solution 29/29,
+stub 0/29, and headless real-loop runs discovered species with the expected
+banners, `NEW TO SCIENCE` tags, station HUD counts, radio lines, and a completed
+guide.
 
 `engine.depth_zone_name` still draws the SUNLIT/TWILIGHT/MIDNIGHT/ABYSSAL label.
 Its docstring used to promise a Module 9 rewrite; that line was removed because

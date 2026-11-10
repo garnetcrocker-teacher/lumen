@@ -1,9 +1,10 @@
 """
 Checkpoint 9 auto-check.   Run:  python check.py
 
-Imports the six functions from main.py (species_for_depth, census,
-scan_creatures, collection_score, save_field_guide, load_field_guide) and
-exercises them directly. No window opens. Paste the final score into Canvas.
+Imports the seven functions from main.py (species_for, census,
+scan_creatures, collection_score, compare_guides, save_field_guide,
+load_field_guide) and exercises them directly. No window opens. Paste the
+final score into Canvas.
 """
 
 import os
@@ -13,14 +14,17 @@ import tempfile
 
 os.environ["LUMEN_HEADLESS"] = "1"
 
-TOTAL_CHECKS = 20
+TOTAL_CHECKS = 29
 
 results = []
 
-# The field guide this checkpoint ships with, written out independently of main.py.
-BANDS = [("JLY", 0, 150), ("SQD", 150, 350), ("ANG", 350, 600),
-         ("VIP", 600, 900), ("GUL", 900, 1200), ("LEV", 1200, 10000)]
-POINTS = {"JLY": 10, "SQD": 20, "ANG": 35, "VIP": 50, "GUL": 80, "LEV": 150}
+# The field guide this checkpoint ships with, written out independently of main.py:
+# (code, depth low, depth high, speed low, speed high, points)
+SPECIES = [("JLY", 0, 250, 0, 2, 10), ("SQD", 0, 400, 2, 100, 20),
+           ("ANG", 250, 700, 0, 2, 35), ("VIP", 400, 900, 2, 100, 50),
+           ("GUL", 700, 1200, 0, 2, 70), ("FNG", 900, 1200, 2, 100, 80),
+           ("LEV", 1200, 10000, 0, 2, 150), ("PHT", 1200, 10000, 2, 100, 120)]
+POINTS = {code: pts for code, _, _, _, _, pts in SPECIES}
 
 
 def check(label, passed, detail=""):
@@ -39,9 +43,9 @@ def attempt(label, test):
         check(label, passed, detail)
 
 
-def ref_species(depth):
-    for code, low, high in BANDS:
-        if low <= depth < high:
+def ref_species(depth, speed):
+    for code, low, high, slow, fast, _ in SPECIES:
+        if low <= depth < high and slow <= abs(speed) < fast:
             return code
     return ""
 
@@ -57,8 +61,8 @@ def main():
         print(f"  [FAIL] could not import main.py: {exc!r}")
         return _report(0, TOTAL_CHECKS)
 
-    needed = ("species_for_depth", "census", "scan_creatures", "collection_score",
-              "save_field_guide", "load_field_guide")
+    needed = ("species_for", "census", "scan_creatures", "collection_score",
+              "compare_guides", "save_field_guide", "load_field_guide")
     for fn in needed:
         if not hasattr(student, fn):
             print(f"  [FAIL] main.py has no function called {fn}()")
@@ -76,42 +80,51 @@ def main():
 
     def with_reference(test, species=True, distance=False):
         """Run a test with the earlier functions swapped for known-good ones, so
-        a bug in species_for_depth doesn't also fail the checks built on it."""
-        old_species = student.species_for_depth
+        a bug in species_for doesn't also fail the checks built on it."""
+        old_species = student.species_for
         old_distance = getattr(student, "distance_to_creature", None)
         if species:
-            student.species_for_depth = ref_species
+            student.species_for = ref_species
         if distance:
             student.distance_to_creature = ref_distance
         try:
             return test()
         finally:
-            student.species_for_depth = old_species
+            student.species_for = old_species
             if old_distance is not None:
                 student.distance_to_creature = old_distance
 
-    # --- species_for_depth -------------------------------------------------------
-    def t_species(depths_and_codes):
+    # --- species_for -------------------------------------------------------------
+    def t_species(cases):
+        """cases: (depth, speed, expected code)"""
         def run():
-            got = [(d, student.species_for_depth(d)) for d, _ in depths_and_codes]
-            bad = [(d, g, c) for (d, g), (_, c) in zip(got, depths_and_codes) if g != c]
-            return not bad, f"(depth, got, expected) mismatches: {bad[:3]!r}"
+            got = [(d, s, student.species_for(d, s), c) for d, s, c in cases]
+            bad = [(d, s, g, c) for d, s, g, c in got if g != c]
+            return not bad, f"(depth, speed, got, expected) mismatches: {bad[:3]!r}"
         return run
 
-    attempt("species_for_depth finds the shallow species ('JLY' at 0 m and 100 m)",
-            t_species([(0, "JLY"), (100, "JLY"), (0.0, "JLY")]))
-    attempt("species_for_depth puts a depth exactly on a band's low edge in that band (150 -> 'SQD')",
-            t_species([(149.9, "JLY"), (150, "SQD"), (349.9, "SQD"), (350, "ANG")]))
-    attempt("species_for_depth works for the middle bands (ANG, VIP, GUL)",
-            t_species([(599, "ANG"), (600, "VIP"), (899, "VIP"), (900, "GUL"), (1199, "GUL")]))
-    attempt("species_for_depth finds the deepest species ('LEV' from 1200 m down)",
-            t_species([(1200, "LEV"), (4000, "LEV"), (9999, "LEV")]))
+    attempt("species_for finds the slow drifters near the surface ('JLY' at 0 m and 100 m)",
+            t_species([(0, 0, "JLY"), (100, 0.5, "JLY"), (0.0, 1.0, "JLY"), (249.9, 1.9, "JLY")]))
+    attempt("species_for finds the fast swimmers near the surface ('SQD' at 100 m and 399 m)",
+            t_species([(0, 3, "SQD"), (100, 5.0, "SQD"), (200, 2.5, "SQD"), (399.9, 6, "SQD")]))
+    attempt("species_for uses speed to tell apart species at the same depth",
+            t_species([(300, 0.5, "ANG"), (300, 4, "SQD"), (500, 1, "ANG"), (500, 3, "VIP"),
+                       (800, 1, "GUL"), (800, 3, "VIP"), (1000, 0.5, "GUL"), (1000, 5, "FNG")]))
+    attempt("species_for treats a creature swimming left (negative speed) like one swimming right, "
+            "and 2.0 counts as a swimmer",
+            t_species([(100, -0.5, "JLY"), (100, -3, "SQD"), (500, -1, "ANG"), (500, -4, "VIP"),
+                       (100, 1.99, "JLY"), (100, 2.0, "SQD"), (100, -2.0, "SQD")]))
+    attempt("species_for puts a depth exactly on a band's low edge in that band, down to the deepest species",
+            t_species([(249.9, 1, "JLY"), (250, 1, "ANG"), (399.9, 3, "SQD"), (400, 3, "VIP"),
+                       (699.9, 1, "ANG"), (700, 1, "GUL"), (899.9, 3, "VIP"), (900, 3, "FNG"),
+                       (1199, 3, "FNG"), (1200, 3, "PHT"), (1199, 1, "GUL"), (1200, 1, "LEV"),
+                       (4000, 0, "LEV"), (9999, 6, "PHT")]))
 
     # --- census ------------------------------------------------------------------
     def t_census_mixed():
         def run():
-            creatures = [(0.0, 10.0, 1.0), (5.0, 200.0, -1.0), (9.0, 50.0, 2.0),
-                         (1.0, 700.0, 0.0), (2.0, 100.0, 3.0)]
+            creatures = [(0.0, 10.0, 1.0), (5.0, 200.0, 3.0), (9.0, 50.0, 0.5),
+                         (1.0, 700.0, 4.0), (2.0, 100.0, -1.0)]
             got = student.census(creatures)
             expected = {"JLY": 3, "SQD": 1, "VIP": 1}
             empty = student.census([])
@@ -124,28 +137,29 @@ def main():
 
     def t_census_one():
         def run():
-            got = student.census([(0.0, 400.0, 1.0), (30.0, 450.0, -2.0), (-9.0, 590.0, 0.0),
-                                  (4.0, 350.0, 5.0)])
+            got = student.census([(0.0, 400.0, 1.0), (30.0, 450.0, -0.5), (-9.0, 590.0, 0.0),
+                                  (4.0, 300.0, 1.5)])
             return got == {"ANG": 4}, f"expected {{'ANG': 4}}, got {got!r}"
         return with_reference(run)
     attempt("census only has an entry for species that appear (no zero counts)", t_census_one)
 
-    def t_census_deep():
+    def t_census_split():
         def run():
-            got = student.census([(0.0, 1500.0, 1.0), (3.0, 1250.0, 1.0), (0.0, 950.0, 0.0),
-                                  (0.0, 1210.0, 4.0)])
-            expected = {"LEV": 3, "GUL": 1}
+            got = student.census([(0.0, 1000.0, 1.0), (3.0, 1000.0, 3.0), (0.0, 1000.0, -3.0),
+                                  (0.0, 1500.0, 0.0), (0.0, 1500.0, 5.0)])
+            expected = {"GUL": 1, "FNG": 2, "LEV": 1, "PHT": 1}
             return got == expected, f"expected {expected}, got {got!r}"
         return with_reference(run)
-    attempt("census ignores x and speed and counts the deep species (GUL, LEV)", t_census_deep)
+    attempt("census counts same-depth creatures as different species when their speeds differ",
+            t_census_split)
 
     # --- scan_creatures ----------------------------------------------------------
     sub = make_sub(x=0.0, depth=160.0)
-    near_sqd = (20.0, 170.0, 1.0)       # 22 m away, depth 170: squid
-    near_jly = (0.0, 130.0, -1.0)       # 30 m away, depth 130: jelly
-    far_ang = (0.0, 400.0, 0.0)         # 240 m away: angler
-    far_side = (200.0, 160.0, 0.0)      # 200 m to the side: squid
-    far_depth = (0.0, 220.0, 0.0)       # same x but 60 m deeper: squid
+    near_sqd = (20.0, 170.0, 3.0)       # 22 m away, depth 170, fast: squid
+    near_jly = (0.0, 130.0, -1.0)       # 30 m away, depth 130, slow: jelly
+    far_ang = (0.0, 400.0, 0.5)         # 240 m away: angler
+    far_side = (200.0, 160.0, 0.0)      # 200 m to the side: jelly
+    far_depth = (0.0, 220.0, 4.0)       # same x but 60 m deeper: squid
 
     def t_scan_new():
         def run():
@@ -170,7 +184,7 @@ def main():
     def t_scan_edge():
         def run():
             deep = make_sub(x=0.0, depth=340.0)
-            inside = (0.0, 340.0 - 0.95 * scan_m, 0.0)     # just inside the range: squid
+            inside = (0.0, 340.0 - 0.95 * scan_m, 3.0)     # just inside the range: squid
             outside = (0.0, 340.0 + 1.05 * scan_m, 0.0)    # just outside it: angler
             found = set()
             result = student.scan_creatures(deep, [outside, inside], found)
@@ -201,12 +215,24 @@ def main():
     def t_scan_dupes():
         def run():
             found = set()
-            crowd = [near_sqd, (5.0, 160.0, 1.0), (-10.0, 175.0, 2.0), (0.0, 150.0, 0.0)]
+            crowd = [near_sqd, (5.0, 160.0, 3.5), (-10.0, 175.0, -2.0), (0.0, 150.0, 5.0)]
             result = student.scan_creatures(sub, crowd, found)
             return result == ["SQD"] and found == {"SQD"}, \
                 f"four squid in range should give ['SQD'] once, got {result!r}"
         return with_reference(run, distance=True)
     attempt("scan_creatures returns a species once even when several are in range", t_scan_dupes)
+
+    def t_scan_speeds():
+        def run():
+            here = make_sub(x=0.0, depth=300.0)
+            pair = [(10.0, 300.0, 0.5), (-10.0, 300.0, 3.0), (0.0, 310.0, -3.0)]
+            found = set()
+            result = student.scan_creatures(here, pair, found)
+            ok = result == ["ANG", "SQD"] and found == {"ANG", "SQD"}
+            return ok, f"a drifter and two swimmers at 300 m should give ['ANG', 'SQD'], got {result!r}"
+        return with_reference(run, distance=True)
+    attempt("scan_creatures counts two creatures at the same depth as different species when "
+            "their speeds differ", t_scan_speeds)
 
     # --- collection_score --------------------------------------------------------
     def t_score_small():
@@ -224,8 +250,53 @@ def main():
 
     def t_score_all():
         got = student.collection_score(set(POINTS))
-        return got == 345 and type(got) is int, f"all six species are worth 345, got {got!r}"
-    attempt("collection_score of every species is 345, as an int", t_score_all)
+        return got == 535 and type(got) is int, f"all eight species are worth 535, got {got!r}"
+    attempt("collection_score of every species is 535, as an int", t_score_all)
+
+    # --- compare_guides ----------------------------------------------------------
+    mine = {"JLY", "SQD", "GUL", "PHT"}
+    station = {"JLY", "SQD", "ANG", "VIP"}
+
+    def t_compare_shape():
+        got = student.compare_guides(set(mine), set(station))
+        keys = {"confirmed", "new_to_science", "leads", "all"}
+        ok = (type(got) is dict and set(got) == keys
+              and all(isinstance(got[k], set) for k in keys if k in got))
+        return ok, f"expected a dictionary with exactly the keys {sorted(keys)}, each a set, got {got!r}"
+    attempt("compare_guides returns a dictionary with the four keys, each holding a set",
+            t_compare_shape)
+
+    def t_compare_key(key, expected):
+        def run():
+            got = student.compare_guides(set(mine), set(station)).get(key)
+            return got == expected, f"'{key}' should be {sorted(expected)}, got {got!r}"
+        return run
+    attempt("compare_guides 'confirmed' holds the species in both guides",
+            t_compare_key("confirmed", {"JLY", "SQD"}))
+    attempt("compare_guides 'new_to_science' holds the species only you found",
+            t_compare_key("new_to_science", {"GUL", "PHT"}))
+    attempt("compare_guides 'leads' holds the species only the station has",
+            t_compare_key("leads", {"ANG", "VIP"}))
+    attempt("compare_guides 'all' holds every species from both",
+            t_compare_key("all", {"JLY", "SQD", "GUL", "PHT", "ANG", "VIP"}))
+
+    def t_compare_edges():
+        both = {"JLY", "ANG"}
+        same = student.compare_guides(set(both), set(both))
+        none = student.compare_guides(set(), set(station))
+        ok = (same.get("confirmed") == both and same.get("new_to_science") == set()
+              and same.get("leads") == set() and same.get("all") == both
+              and none.get("confirmed") == set() and none.get("new_to_science") == set()
+              and none.get("leads") == station and none.get("all") == station)
+        return ok, f"identical guides: {same!r}; empty guide: {none!r}"
+    attempt("compare_guides handles identical guides and an empty guide", t_compare_edges)
+
+    def t_compare_unchanged():
+        a, b = set(mine), set(station)
+        result = student.compare_guides(a, b)
+        ok = a == mine and b == station and isinstance(result, dict) and len(result) == 4
+        return ok, f"the sets passed in were changed: {a!r} and {b!r}"
+    attempt("compare_guides leaves the two sets you passed in unchanged", t_compare_unchanged)
 
     # --- save_field_guide / load_field_guide ---------------------------------------
     tmp = tempfile.mkdtemp(prefix="lumen_cp09_")
