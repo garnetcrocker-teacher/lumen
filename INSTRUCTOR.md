@@ -1059,11 +1059,59 @@ every checkpoint, same as `check.py` always has been. No sync rework needed.
 
 ---
 
+## Final project (an open-ended feature plus a video)
+
+**Files:** `checkpoints/final_project/` (`main.py` starter, `briefing.md`, `check.py`, `engine.py`, `radio.py`), `solution/final_project_example_main.py` (a calibration example), `Canvas Specs/final_project_canvas_spec.json`, and the paste-ready HTML plus upload folder in `Canvas Specs/manual_paste/`.
+
+**Idea:** students add something of their own to the finished game that clearly changes how it plays, and explain it in a screen-recorded video of at least 5 minutes (no maximum). The video is the integrity mechanism. A feature that works but cannot be explained earns little, and the rubric puts 50 of the 100 points on the video. The project is deliberately open and not autograded.
+
+**The starter.** `main.py` is the cp11 reference with every checkpoint working, so a student who skipped checkpoints can still do the project. The `INSTRUCTOR REFERENCE` header and `sys.path` shim are gone. The header says students may edit anything. There are no markers or notes to fill in: you find their changes by comparing with the starter (see below).
+
+**Students may edit anything**, including `engine.py`, `radio.py`, and constants. Tuning is welcome and often needed (below about 1,000 m the hull takes `(depth - 1000) * 0.02` percent per second, so a sub dies in 15 to 25 seconds at the Leviathan's depth, which makes Leviathan features hard until the student raises `sub.rated_depth` or lowers the damage rate in `engine.py`). Tuning alone is not the feature. Students submit `engine.py` and `radio.py` only if they changed them. The briefing says so.
+
+**check.py is not a grade.** It is a crash finder. It plays the real game loop headless for about 1,200 frames at 50, 450, 900, and 1,350 m, light on and off, drifting both ways, pressing every key in `engine._KEYMAP` (so keys a student adds are covered) every 10 frames, and reports the first crash with its file and line. It prints no score, because students have been trained to treat a passing check as full credit, and the briefing, the Canvas text, and the script's own output all say passing earns nothing. `tools/grade.py` does not apply to the final (no score line, and it would replace a student's edited `engine.py` with the canonical one).
+
+**Calibration example.** `solution/final_project_example_main.py` is "Oxygen Bubbles": one class, two functions, hooks in `Game.__init__` and `frame()`, 45 statements, and it passes the crash check. It is near the lower end of "significant and noticeable" (it changes how you manage oxygen on a dive). A student feature should be at least that noticeable. A student who does a smaller amount that clearly changes play, and explains it well, should still do well.
+
+**Extra credit.** If you judge a project to go above and beyond the requirements and the video makes it clear it is well explained and the student's own work, you grant extra credit. The amount is your judgment, and it is stated at the end of the briefing and the Canvas text.
+
+**No line-count requirement.** The briefing says there is no strict number of lines; the line ranges on the ideas are rough guides, and the standard is "significant and noticeable".
+
+**Rubric (100).** Significant and noticeable 25, it works 15, course ideas 10, video code explanation 30, video live change and problem 15, video delivery 5. No points come from a program.
+
+**Policy (the briefing and Canvas text say these):**
+- Video: at least 5 minutes, no maximum, and every per-part time is a minimum. It must be a real screen recording made on the computer (not a phone filming the screen), with clear audio and readable text. No recording software is recommended. The briefing tells students how to zoom Visual Studio Code (`Ctrl` and `+` or `-`).
+- There are NO follow-up questions: you do not have time, and the briefing says so. A video that does not make it clear the student understands the work and can explain it as their own loses points, however well the game works.
+- Help and AI: **AI tools are banned for writing or suggesting code, stated explicitly.** Collaboration with classmates is welcome and encouraged (talking, explaining, getting unstuck), but the project is solo: everyone builds and submits their own, the requirements are identical, and copying a classmate's code is not allowed. The book, lectures, checkpoints, and internet searching are allowed for looking things up, but all submitted code must be the student's own (no pasting code found online). Students may reuse and adapt code they were given, and must understand and explain it. Anything that helped with a specific part (a classmate, a tutor, a website that gave an idea or technique) must be mentioned in the video, with what it helped with and what they learned, and explained in their own words. Code found online must not be blindly pasted in.
+- Course ideas: the new code must use at least two distinct major topics (classes, inheritance, lists, dictionaries or sets, files, strings, functions with parameters and return values), not the same one twice.
+- Submission is `main.py` (plus `engine.py` and `radio.py` if changed) and the video file, or the video link in the submission comment box. Allowed extensions: `py mp4 mov m4v webm mkv avi wmv`.
+- Students may email a two-sentence plan first, so you can steer the size.
+- The ideas list is labeled as general, random ideas to get students thinking, many of them involved, and a cut-down version or a simpler idea is fine.
+
+**Grading workflow.**
+1. See what the student changed: `git diff --no-index --stat checkpoints/final_project/main.py <their main.py>` for the size, then the same without `--stat` for the content. Do the same for `engine.py` and `radio.py` if they submitted them.
+2. Run their game: put their `main.py` (and `engine.py` and `radio.py`, theirs if submitted, the originals if not) in one folder and run `python main.py`. Run `python check.py` there if you want to see whether it crashes.
+3. Watch the video against the rubric. The live change is the best single test: ask whether the student predicted the result before running it, and whether the change altered behavior and not just a word or color.
+4. Because there are no follow-up questions, the video is the whole evidence. Score it using the questions below.
+
+**What a strong video answers (use these to judge, since you will not be asking them):**
+- Walk me through what happens on the frame where the player presses the key for your feature.
+- What would the player see if you set the main number (a cooldown, a cost, a radius) to 0? To a huge value?
+- Why did you keep this in `Game.__init__` and not in a global variable or inside `frame()`?
+- What happens in your function when the list is empty? When there is only one item?
+- Which existing function calls your code, and where?
+- If I wanted to change X (pick something near their feature), which line would you edit?
+
+**Red flags in a video:** reading a script word for word, saying "it just does this" for a line, failing to predict the live change, naming the wrong function when asked what `frame()` calls, and code far beyond the course (comprehensions with nested conditions, lambdas, decorators, `dataclass`, techniques never taught).
+
+**Gotchas.** World-layer drawing (`draw_glow`, `draw_text`, `draw_creature`) is hidden by the darkness outside the light cone, while `draw_hud_text` is always visible. The briefing explains this in "the toolbox", and it is the most likely "my feature is invisible" question. Keys the game knows are `UP DOWN LEFT RIGHT SPACE W A S D L E TAB`; the arrows and `L` are used, and a student who wants another key adds it to `engine._KEYMAP` and submits `engine.py`.
+
 ## Status of this repo
 
 - [x] `engine.py` v1.0 - window, loop, keyboard, ocean/darkness rendering, sub systems sim, HUD (pilot / target-depth line / ballast->dive-rate / power), dive-plan I/O, `draw_tick` (optional color arg from cp04 on), `draw_ring`, `draw_hud_text` (dashboard layer composited on top of the darkness so status readouts never get dimmed - see below), `play_tone`/`wait` (synthesized beeps + pause, from cp04 on - no-ops under `LUMEN_HEADLESS`)
 - [x] `cp02_io`, `cp03_decisions`, `cp04_loops`, `cp05_functions`, `cp06_files`, `cp07_lists`, `cp08_strings`, `cp09_dicts` - complete (main + briefing + check + reference solution). cp08 and cp09 are built locally and not yet pushed to Canvas or GitHub
-- [x] `cp10_classes` - first draft built locally (main + briefing + check + solution + `cp10_canvas_spec.json`), not yet pushed to Canvas or GitHub
-- [x] `cp11_inheritance` - built locally (main + briefing + check + solution + `cp11_canvas_spec.json`), not yet pushed to Canvas or GitHub; `cp12` (recursion) is dropped, the final project takes its place
+- [x] `cp10_classes` - finalized 2026-11-30 (main + briefing + check + solution + `cp10_canvas_spec.json`), pushed to GitHub; Canvas is manual (no API token), paste-ready HTML in `Canvas Specs/manual_paste/`
+- [x] `cp11_inheritance` - finalized 2026-11-30 (main + briefing + check + solution + `cp11_canvas_spec.json`), pushed to GitHub; Canvas is manual, paste-ready HTML in `Canvas Specs/manual_paste/`; `cp12` (recursion) is dropped, the final project takes its place
 - [ ] `solution/lumen_full.py` - the finished game for playtesting - not built yet
 - [ ] `tools/build_zips.py` - one-command per-checkpoint zip builder - not built yet
+- [x] `final_project` - built locally 2026-12-01 (starter main + briefing + crash-only check + `solution/final_project_example_main.py` + `final_project_canvas_spec.json`); see the Final project section above; not on GitHub or Canvas yet
