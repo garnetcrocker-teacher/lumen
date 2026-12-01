@@ -306,7 +306,7 @@ def report_count(report, key):
 
 
 def frame(sub, screen):
-    """The engine calls this ~60 times a second. New this week, and nothing
+    """The engine calls this ~60 times a second. New in this checkpoint, and nothing
     to change here."""
     global game
     if game is None:
@@ -443,7 +443,7 @@ def frame(sub, screen):
 # ============ CHECKPOINT 9 (carried over) - reference versions =============
 #  Your seven functions from Checkpoint 9. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them. census and
-#  scan_creatures are rewritten this week: they use creature.kind and
+#  scan_creatures are rewritten in this checkpoint: they use creature.kind and
 #  creature.distance_to(sub) from your Creature class instead of tuples.
 # =============================================================================
 

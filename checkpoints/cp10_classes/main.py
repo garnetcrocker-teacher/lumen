@@ -5,20 +5,26 @@ Module 10: Classes and Object-Oriented Programming
     Run the game:      python main.py      (press ESC or close the window to quit)
     Check your work:    python check.py
 
-Your job this week is two classes and one function in the YOUR CODE section
+Your job in this checkpoint is two classes and one function in the YOUR CODE section
 below: the Creature class (__init__, distance_to, update, draw, __str__), the
 Sonar class (__init__, update, range_m), and spawn_creatures. The class and
 def lines and docstrings are already written; fill in each body.
 
 Until now a creature was a tuple, and the functions that worked on it
 (distance_to_creature, update_creatures, draw_creatures) lived off by
-themselves. This week the data and the code that uses it move together. A
+themselves. In this checkpoint the data and the code that uses it move together. A
 Creature object knows where it is, what species it is, and how to move,
 measure a distance, and draw itself. A Sonar object remembers how long the
 sub has been sitting still, because a quiet sub hears farther. Every species
 now has its own look.
 
-frame() is provided and new this week. So is a Game class that keeps
+Most of Creature is Checkpoint 7 moved into a class. distance_to_creature
+becomes the distance_to method, the body of the update_creatures loop becomes
+update for one creature, the body of the draw_creatures loop becomes draw for
+one creature, and spawn_creatures stays a function with one line changed. The
+genuinely new work is __init__, __str__, and Sonar.
+
+frame() is provided and new in this checkpoint. So is a Game class that keeps
 everything the game remembers between frames in one object, which makes it a
 worked example of a class you can read.
 
@@ -27,7 +33,7 @@ reference versions: Checkpoint 9's seven functions, Checkpoint 8's five,
 Checkpoint 6's three, Checkpoint 5's four, Checkpoint 4's four, Checkpoint
 3's five, and Checkpoint 2's intake inside `if __name__ == "__main__":`. If
 you did those checkpoints, paste your own versions in over them. Two things
-are different this week. Checkpoint 7's tuple functions are gone, because
+are different in this checkpoint. Checkpoint 7's tuple functions are gone, because
 their jobs are now Creature methods. And Checkpoint 9's census and
 scan_creatures have been rewritten to use Creature objects instead of
 tuples, so your old versions of those two won't paste in.
@@ -160,7 +166,10 @@ class Creature:
 
 class Sonar:
     """The sub's sonar. It remembers how long the sub has been sitting
-    still, because a quiet sub hears farther."""
+    still, because a quiet sub hears farther. To know that, it has to keep
+    two things between frames: where the sub was last frame, and how many
+    seconds in a row it has stayed put. An object keeps that memory in its
+    attributes."""
 
     def __init__(self, base_range_m):
         """Set up the sonar. Store the argument as self.base_range_m (how far
@@ -176,7 +185,9 @@ class Sonar:
         depth counted), add `seconds` to still_seconds. If it moved farther,
         set still_seconds back to 0.0. Either way, remember the sub's current
         x and depth for next time. The very first call has no last position,
-        so it adds nothing.
+        so it adds nothing. For example, with frames 0.5 s apart and a sub
+        that never moves, still_seconds goes 0.0, 0.5, 1.0, and if the sub
+        then moves it goes back to 0.0.
         """
         pass
 
@@ -187,7 +198,10 @@ class Sonar:
         bonus on top of that: the reach grows evenly from +0% with no quiet
         time to +QUIET_BONUS at QUIET_SECONDS, then stops growing. With a base
         of 120 m and power 100, 3 seconds of stillness gives 150 m and 6 or
-        more gives 180 m.
+        more gives 180 m. With power 50, no stillness gives 60 m and 3
+        seconds gives 75 m. Work it in pieces: the range the battery allows,
+        how much of the full quiet time has passed (a fraction that can't
+        go past the whole), the bonus that earns, then the total.
         """
         return 0.0
 
@@ -195,7 +209,8 @@ class Sonar:
 def spawn_creatures(sub, count):
     """Make `count` new creatures and return them in a list. This is
     Checkpoint 7's spawn_creatures, with one change: each new creature is a
-    Creature object instead of a tuple. Everything else is the same. Each
+    Creature object instead of a tuple. Everything else is the same, so copy your
+    Checkpoint 7 version and change the one line that built a tuple. Each
     one starts SPAWN_MIN_DX to SPAWN_MAX_DX meters to the left or right of
     the sub, within SPAWN_DEPTH_SPREAD meters above or below the sub's depth
     but never shallower than MIN_CREATURE_DEPTH, with a random speed between
@@ -359,7 +374,7 @@ def report_count(report, key):
 
 
 def frame(sub, screen):
-    """The engine calls this ~60 times a second. New this week, and nothing
+    """The engine calls this ~60 times a second. New in this checkpoint, and nothing
     to change here."""
     global game
     if game is None:
@@ -496,7 +511,7 @@ def frame(sub, screen):
 # ============ CHECKPOINT 9 (carried over) - reference versions =============
 #  Your seven functions from Checkpoint 9. Working reference versions, so the
 #  game runs - replace any of them with your own if you have them. census and
-#  scan_creatures are rewritten this week: they use creature.kind and
+#  scan_creatures are rewritten in this checkpoint: they use creature.kind and
 #  creature.distance_to(sub) from your Creature class instead of tuples.
 # =============================================================================
 
