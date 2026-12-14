@@ -1,4 +1,4 @@
-# Checkpoint 11 - Special Creatures
+# Checkpoint 11: Special Creatures
 
 **Module 11: Inheritance**
 **Concepts:** inheritance, superclass and subclass, `super()`, overriding methods, polymorphism, `isinstance`
@@ -17,7 +17,7 @@ Three subclasses join the game:
 
 - **`Jellyfish`** (Glass Jelly). It drifts like any creature and also bobs up and down.
 - **`Anglerfish`** (Lure Angler). It is drawn like any creature, plus a wide, faint glow around it that spreads farther when you come close.
-- **`Leviathan`**. It drifts slowly until it sees your light, then it hunts you. Press **L** to turn the light off and it loses you.
+- **`Leviathan`**. It drifts slowly until it sees your light, then it hunts you. Press **F** to turn the light off and it loses you.
 
 ### Same call, different behavior
 
@@ -43,7 +43,7 @@ Open `main.py`. Fill in the bodies of everything between `BEGIN YOUR CODE (Check
 
 A Jellyfish is built the same way as any creature, so start by calling the parent's `__init__` with `super()`. Then add two attributes of its own: `self.anchor_depth`, the depth it was built at (the middle of its bobbing), and `self.age`, the seconds since it was built, starting at `0.0`.
 
-#### 2. `update(self, seconds)` - void
+#### 2. `update(self, seconds)`: void
 
 A jelly drifts sideways like any creature, and it also bobs up and down around the depth it was built at, like a cork on a slow wave. This method does both. The sideways part is the parent's job. The bobbing is the new part, so here is how it works before the steps.
 
@@ -87,7 +87,7 @@ You can test it right in Python: `j = Jellyfish(0.0, 100.0, 0.5)`, then `j.updat
 
 ### The `Anglerfish` class
 
-#### 3. `draw(self, screen, sub)` - void
+#### 3. `draw(self, screen, sub)`: void
 
 Draw the angler the way `Creature` does, then lay a glow over it. In order:
 
@@ -104,11 +104,11 @@ Draw the angler the way `Creature` does, then lay a glow over it. In order:
 
 Call the parent's `__init__` with `x`, `depth`, and `speed`. Then add two attributes of its own: `self.prey`, the sub it hunts (the object passed in as `prey`), and `self.cruise_speed`, its normal speed. It needs to remember the cruise speed because hunting changes `self.speed`.
 
-#### 5. `is_hunting(self)` - returns `True` or `False`
+#### 5. `is_hunting(self)`: returns `True` or `False`
 
 `True` when the Leviathan can see your light, and `False` otherwise. It needs both of these to be true: the prey's light is on (`prey.light_on`), and the prey is within `HUNT_SIGHT_M` meters. It measures the distance with the `distance_to` it inherited, passing the prey as the sub. A lit sub 100 m away gives `True`. The same sub with its light off gives `False`, and so does a lit sub 400 m away.
 
-#### 6. `update(self, seconds)` - void
+#### 6. `update(self, seconds)`: void
 
 This is the Leviathan's whole personality. Either it chases the light, or it cruises. In order:
 
@@ -125,7 +125,7 @@ The Leviathan needs no `distance_to`, no `draw`, and no `__str__` of its own. It
 
 ### The wiring
 
-#### 7. `make_creature(x, depth, speed, sub)` - returns a creature
+#### 7. `make_creature(x, depth, speed, sub)`: returns a creature
 
 Builds one creature and returns it, using the right class for its species. In order:
 
@@ -136,7 +136,7 @@ Builds one creature and returns it, using the right class for its species. In or
 
 The version given to you returns a plain `Creature` every time, so the game looks the same until you write this.
 
-#### 8. `spawn_creatures(sub, count)` - change one line
+#### 8. `spawn_creatures(sub, count)`: change one line
 
 This is the last checkpoint's function, given to you again. Where each new creature is built, call `make_creature` instead of building a plain `Creature`. That is the only change.
 
@@ -148,7 +148,7 @@ Run `python main.py`. Dive and look around.
 
 - **Shallow water.** The Glass Jellies bob gently while they drift.
 - **Around 300 to 700 m.** Lure Anglers wear a faint amber halo, and it spreads wider when you get close.
-- **Below 1200 m.** Leviathans live here, and the hull takes damage this deep, so you only have a short visit. A heavy ballast, such as 100 kg, gets you there fast. When a Leviathan sees your light it swims straight at you, the edges of the screen go red, and you hear from something on the radio. Press **L** to turn your light off and it loses you. The `TRACKING` line and your sonar still show where it is in the dark.
+- **Below 1200 m.** Leviathans live here, and the hull takes damage this deep, so you only have a short visit. A heavy ballast, such as 100 kg, gets you there fast. When a Leviathan sees your light it swims straight at you, the edges of the screen go red, and you hear from something on the radio. Press **F** to turn your light off and it loses you. The `TRACKING` line and your sonar still show where it is in the dark.
 
 ---
 
@@ -180,6 +180,6 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - Test as you go. Python can build one directly: `Jellyfish(0.0, 100.0, 0.5)` and `print(j.depth)` after `j.update(1.0)`. Run `python check.py` after each class.
 - A good order: `Jellyfish`, then `Anglerfish`, then `Leviathan`, then `make_creature`, then the one line in `spawn_creatures`.
 
-## If you're stuck / joining late
+## If you are stuck or joining late
 
 The carried-over sections of `main.py` already have working versions of Checkpoints 2 through 10, so you don't need those files. Do the `SETUP.md` setup if you haven't, then write the three subclasses and `make_creature` here.

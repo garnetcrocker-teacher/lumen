@@ -24,7 +24,7 @@ def check(call_text, got, expected):
 
 
 def check_value(call_text, got, expected):
-    """Like check(), but only compares the value, not the type - an int or a
+    """Like check(), but only compares the value, not the type: an int or a
     float answer is equally correct here."""
     ok = got == expected
     results.append(ok)
@@ -95,7 +95,7 @@ def _report(score, total):
     if score == total:
         print("  All checks passed. Submit this output to Canvas.")
     else:
-        print("  Some checks failed - check your < vs <= at the boundaries.")
+        print("  Some checks failed. Check your < vs <= at the boundaries.")
 
 
 if __name__ == "__main__":

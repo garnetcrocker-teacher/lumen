@@ -1,4 +1,4 @@
-# Checkpoint 9 - The Field Guide
+# Checkpoint 9: The Field Guide
 
 **Module 9: Dictionaries and Sets**
 **Concepts:** dictionaries (looking up, adding, counting with them, nested dictionaries), sets (`add`, `in`, set math), and saving an object with `pickle`
@@ -7,7 +7,7 @@
 
 ## The story so far
 
-Creatures are not all the same. This week the sub gets a **field guide**, and one dictionary holds all of it.
+Creatures are not all the same. In this checkpoint the sub gets a **field guide**, and one dictionary holds all of it.
 
 `CATALOG` has one entry per species, keyed by a three-letter code like `"JLY"`. Each entry is itself a dictionary: the species' `"name"`, the `"points"` it is worth, the `"low"` and `"high"` depths where it lives, and the `"speed_low"` and `"speed_high"` speeds it moves at. A creature belongs to a species when **both** bands hold it: `low <= depth < high` and `speed_low <= abs(speed) < speed_high`.
 
@@ -17,7 +17,7 @@ Your scanner identifies any creature that comes within `SCAN_RANGE_M` meters. Ea
 
 The surface station keeps its own records, `STATION_RECORDS`, of species it already knows about. After you find something, the station compares your guide with its own: what you both have, what only you have found (**new to science**), and what the station has that you haven't seen yet. The left side of the screen shows your progress and that comparison, and a new **NEARBY** line under CONTACTS shows which species your sonar can hear right now.
 
-The `def` lines are given again this week, same as Checkpoints 4, 6, 7, and 8.
+The `def` lines are given again in this checkpoint, same as Checkpoints 4, 6, 7, and 8.
 
 ---
 
@@ -27,9 +27,9 @@ Open `main.py`. Fill in the bodies of the seven functions between `BEGIN YOUR CO
 
 > `frame()` is provided. Each frame it calls your `scan_creatures`, saves the guide with your `save_field_guide` when something new turns up, and draws the progress lines with `collection_score`, `compare_guides`, and `census`. On the first frame it loads the saved set with your `load_field_guide`. You don't need to add any calls yourself.
 >
-> Below `frame()` is a **Checkpoint 8 (carried over)** section with reference versions of last week's five functions, then Checkpoints 7, 6, 5, 4, 3, and 2 the same way. If you did those checkpoints, paste your own versions in over the references.
+> Below `frame()` is a **Checkpoint 8 (carried over)** section with reference versions of the last checkpoint's five functions, then Checkpoints 7, 6, 5, 4, 3, and 2 the same way. If you did those checkpoints, paste your own versions in over the references.
 
-### 1. `species_for(depth, speed)` - returns a string
+### 1. `species_for(depth, speed)`: returns a string
 
 Returns the code of the species for a creature at this depth moving at this speed. A creature at `100` meters moving at `0.5` gives `"JLY"`, and at `100` meters moving at `3` gives `"SQD"`. Both bands include their low edge but not their high one, so a depth of `250` is not in `JLY`'s band, and a speed of exactly `2` counts as a swimmer.
 
@@ -37,13 +37,13 @@ A creature swimming left has a negative speed, but only how fast it moves matter
 
 Loop over `CATALOG` and look at each entry's values. Return the code (the key), not the entry.
 
-### 2. `census(creatures)` - returns a dictionary
+### 2. `census(creatures)`: returns a dictionary
 
 Counts the creatures by species. Returns a dictionary that maps each species code to how many creatures of that species are in the list, like `{"JLY": 2, "SQD": 1}`. Only species that appear get an entry, and an empty list gives `{}`.
 
 A creature is `(x, depth, speed)`, and its species comes from its depth and speed, so call `species_for`.
 
-### 3. `scan_creatures(sub, creatures, discovered)` - returns a list
+### 3. `scan_creatures(sub, creatures, discovered)`: returns a list
 
 Identifies every creature within `SCAN_RANGE_M` meters of the sub, using straight-line distance with depth included. Call `distance_to_creature` from Checkpoint 7.
 
@@ -51,11 +51,11 @@ Species that are **not** in the set `discovered` yet are new. Add them to that s
 
 Change the set you were given. Don't build a replacement for it.
 
-### 4. `collection_score(discovered)` - returns an int
+### 4. `collection_score(discovered)`: returns an int
 
 Returns the total points of every species in the set, taken from `CATALOG`. An empty set is worth `0`.
 
-### 5. `compare_guides(mine, station)` - returns a dictionary
+### 5. `compare_guides(mine, station)`: returns a dictionary
 
 Compares your guide with the station's records. Both arguments are sets of species codes. Returns a dictionary with four keys, each holding a set:
 
@@ -68,11 +68,11 @@ Compares your guide with the station's records. Both arguments are sets of speci
 
 Build each one with set math. Don't change `mine` or `station`.
 
-### 6. `save_field_guide(discovered, path=GUIDE_PATH)` - void
+### 6. `save_field_guide(discovered, path=GUIDE_PATH)`: void
 
 Saves the set `discovered` to the file at `path`, so it survives between runs. Use the `pickle` module, which saves a whole Python object in one call. It writes bytes instead of text.
 
-### 7. `load_field_guide(path=GUIDE_PATH)` - returns a set
+### 7. `load_field_guide(path=GUIDE_PATH)`: returns a set
 
 Loads the set that `save_field_guide` saved at `path` and returns it. If the file doesn't exist yet, which is the case on the very first run, return an empty set.
 
@@ -116,6 +116,6 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - A good order: `species_for`, `collection_score`, and `compare_guides` are the quickest, then `census`, then `save_field_guide` and `load_field_guide`. `scan_creatures` takes the most thought, because it finds the species, changes the set, and builds the sorted list.
 - Write one function and run `python check.py` before starting the next.
 
-## If you're stuck / joining late
+## If you are stuck or joining late
 
 The carried-over sections at the bottom of `main.py` already have working versions of Checkpoints 2 through 8, so you don't need those files. Do the `SETUP.md` setup if you haven't, then write the seven functions here. If you did the earlier checkpoints, swap your own code into those sections.

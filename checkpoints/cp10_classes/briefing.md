@@ -1,4 +1,4 @@
-# Checkpoint 10 - Creatures and Sonar
+# Checkpoint 10: Creatures and Sonar
 
 **Module 10: Classes and Object-Oriented Programming**
 **Concepts:** classes and objects, `__init__` and `self`, attributes, methods, `__str__`, lists of objects, designing classes
@@ -88,19 +88,19 @@ Open `main.py`. Fill in the bodies of everything between `BEGIN YOUR CODE (Check
 
 Builds the creature. Store the three arguments as attributes `self.x`, `self.depth`, and `self.speed`. Then set a fourth attribute, `self.kind`, to the creature's species code. You already wrote the function that finds it, `species_for` from Checkpoint 9. Give it the depth and the speed, in that order, and it returns the code.
 
-#### 2. `distance_to(self, sub)` - returns a float
+#### 2. `distance_to(self, sub)`: returns a float
 
 The straight-line distance in meters from this creature to the sub, with depth counted. This is Checkpoint 7's `distance_to_creature`, written as a method: the creature is `self`, so its position is `self.x` and `self.depth`.
 
-#### 3. `update(self, seconds)` - void
+#### 3. `update(self, seconds)`: void
 
 Moves the creature sideways: `x` changes by `speed` times `seconds`. Depth and speed stay the same. This is the body of one pass through Checkpoint 7's `update_creatures` loop, written for a single creature. This changes the creature itself, so there is nothing to return.
 
-#### 4. `draw(self, screen, sub)` - void
+#### 4. `draw(self, screen, sub)`: void
 
 Draws the creature, the way Checkpoint 7's `draw_creatures` drew one. Find its screen position with `engine.world_x_to_screen` and `engine.world_y_to_screen`. Each takes the `sub` and a world coordinate, and gives back a screen coordinate. Put the two results together as the `(x, y)` pair `pos`. It faces right (`1`) when its speed is `0` or more and left (`-1`) when its speed is negative. Then call `engine.draw_creature(screen, pos, facing, self.kind)`. The `kind` is what gives each species its own look.
 
-#### 5. `__str__(self)` - returns a string
+#### 5. `__str__(self)`: returns a string
 
 A short description like `"SQD at 200 m, 3.0 m/s"`: the kind, the depth rounded to a whole number, and the speed with one decimal. Python calls `__str__` whenever the object is turned into text, with `print(creature)` or `str(creature)`. The game uses it for a `TRACKING` line on the screen.
 
@@ -114,7 +114,7 @@ Every frame the game calls the sonar's `update` once. Each call compares the sub
 
 Stores the argument as `self.base_range_m` (how far the sonar reaches at full power). Then set `self.still_seconds` to `0.0` (how long the sub has been still) and `self.last_x` and `self.last_depth` to `None` (where the sub was at the last update, which doesn't exist yet).
 
-#### 7. `update(self, sub, seconds)` - void
+#### 7. `update(self, sub, seconds)`: void
 
 Called once a frame. If there is a last position and the sub has moved less than `STILL_MOVE_M` since then (straight-line, depth counted), add `seconds` to `still_seconds`. If it moved farther, set `still_seconds` back to `0.0`. Either way, remember the sub's current `x` and `depth` for next time. The very first call has no last position, so it adds nothing.
 
@@ -130,7 +130,7 @@ Here is what a run looks like, with the frames half a second apart:
 
 On every call, the last thing it does is remember the current `x` and depth, so the next call has something to compare with.
 
-#### 8. `range_m(self, power)` - returns a float
+#### 8. `range_m(self, power)`: returns a float
 
 How far the sonar reaches right now, in meters. At full power (`100`) with no quiet time it is `base_range_m`, and it scales with the battery, so power `50` gives half as much. Sitting still adds a bonus on top: the reach grows evenly from +0% with no quiet time to `+QUIET_BONUS` at `QUIET_SECONDS`, then stops growing. It helps to work it in pieces: the range the battery allows, then how much of the full quiet time has passed (as a fraction that can't go past the whole), then the bonus that fraction earns, then the range with the bonus added.
 
@@ -146,7 +146,7 @@ With a base of `120` m, these are the answers you should get:
 
 ### The function
 
-#### 9. `spawn_creatures(sub, count)` - returns a list
+#### 9. `spawn_creatures(sub, count)`: returns a list
 
 This is Checkpoint 7's `spawn_creatures` with one change: each new creature is a `Creature` object instead of a tuple. Everything else is the same. Copy your Checkpoint 7 version in and change the one line that built a tuple. If you did not write it in Checkpoint 7, the spec there describes the same function.
 
@@ -187,6 +187,6 @@ Submit `main.py` to Canvas. `check.py` runs the same checks the grader uses.
 - In `range_m`, first work out how much of the full quiet time has passed, as a fraction, and make sure that fraction never goes above 1. Then use it to scale the bonus. The 120 m examples above are a good way to check your answer.
 - A good order: `Creature.__init__` first, since everything else needs it, then `distance_to`, `update`, and `__str__`, then `spawn_creatures`, then `draw`, then `Sonar`. Run `python check.py` after each one.
 
-## If you're stuck / joining late
+## If you are stuck or joining late
 
 The carried-over sections at the bottom of `main.py` already have working versions of Checkpoints 2 through 9, so you don't need those files. Do the `SETUP.md` setup if you haven't, then write the two classes and the function here.

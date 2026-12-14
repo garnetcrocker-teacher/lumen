@@ -1,52 +1,52 @@
 """
-LUMEN - Checkpoint 5
+LUMEN: Checkpoint 5
 Module 5: Functions
 
     Run the game:      python main.py      (press ESC or close the window to quit)
     Check your work:    python check.py
 
-Your job this week is the FOUR functions in the YOUR CODE section below:
+Your job in this checkpoint is the FOUR functions in the YOUR CODE section below:
 draw_dashboard, format_distance, distance_to_base, handle_controls.
 Unlike every checkpoint so far, the def lines aren't already written for
-you - see the YOUR CODE section for exactly what to write.
+you. See the YOUR CODE section for exactly what to write.
 
 frame() has so far done two separate jobs: drawing the dashboard, and
 reading the keyboard. Until now both jobs just sat inline, mixed together.
-This week you pull each one out into its own function - both draw_dashboard
+In this checkpoint you pull each one out into its own function. Both draw_dashboard
 and handle_controls are void functions (they do something and hand nothing
 back).
 
 Most of draw_dashboard and handle_controls is sitting almost word-for-word
-inside your Checkpoint 4 main.py's frame() function - open it side by side
+inside your Checkpoint 4 main.py's frame() function. Open it side by side
 with this file. For that part you're not writing new logic, you're deciding
 which existing lines belong together, giving that group a name and a
 parameter list, and writing the def line yourself.
 
 format_distance and distance_to_base are different: they're genuinely
 new, there's nothing to copy for either one anywhere. Both are
-value-returning - each hands something back to whatever calls it, instead
+value-returning: each hands something back to whatever calls it, instead
 of drawing or changing anything itself. distance_to_base even calls
 format_distance from inside itself, and draw_dashboard calls both.
 
-Because nothing is pre-written this week, `python main.py` will crash with
-a NameError until all four functions exist - that's expected, not a bug.
+Because nothing is pre-written in this checkpoint, `python main.py` will crash with
+a NameError until all four functions exist. That's expected, not a bug.
 Get them all written (even roughly) before you try running it.
 
-frame() below your code is provided - it's much shorter now, since your
+frame() below your code is provided. It's much shorter now, since your
 functions do the work it used to do inline.
 
 Checkpoints 2, 3, and 4 are carried into the BOTTOM of this file:
   - Checkpoint 4's four functions (read_valid_depth, countdown_to_dive,
     draw_depth_ticks, draw_sonar_rings) are reference versions.
   - Checkpoint 3's five functions (clamp_battery, hull_status, oxygen_state,
-    can_descend, overall_alert) are reference versions - your new functions
-    this week call several of these directly.
+    can_descend, overall_alert) are reference versions. Your new functions
+    in this checkpoint call several of these directly.
   - Checkpoint 2's pre-dive intake is inside `if __name__ == "__main__":`.
 Working reference versions are filled in so the game runs either way - if
 you did those checkpoints, paste your own versions in over them.
 
-Controls once it runs:  DOWN = dive,  UP = rise,  LEFT/RIGHT = drift
-sideways,  L = toggle light
+Controls once it runs:  S = dive,  W = rise,  A/D = drift
+sideways,  F = toggle light
 """
 
 import engine
@@ -75,23 +75,23 @@ DIVE_MS = 400
 # --- BEGIN YOUR CODE (Checkpoint 5) -----------------------------------------
 #
 # Write four functions here. Open your Checkpoint 4 main.py's frame() next
-# to this file for the draw/control ones - nearly every line you need is
-# already sitting in there, word-for-word.
+# to this file for the draw/control ones. Nearly every line you need is
+# already sitting in there, word for word.
 #
-# format_distance(meters) - returns a string, e.g. "340 m" or "1.2 km"
-#     Nothing to copy here - write the logic yourself:
+# format_distance(meters): returns a string, e.g. "340 m" or "1.2 km"
+#     Nothing to copy here, so write the logic yourself:
 #         - below 1000, show it in meters, no decimal place: "340 m"
 #         - 1000 or above, show it in kilometers, one decimal place instead:
 #           "1.2 km"
-#     This is a value-returning function - it hands the string back to
+#     This is a value-returning function. It hands the string back to
 #     whatever calls it, instead of drawing or changing anything itself.
 #
-# distance_to_base(sub) - returns a string, e.g. "340 m" or "IN RANGE"
-#     There's a recharge base somewhere in the world - a circular area,
+# distance_to_base(sub): returns a string, e.g. "340 m" or "IN RANGE"
+#     There's a recharge base somewhere in the world, a circular area,
 #     not a single exact point. sub.base_x/sub.base_depth mark its center,
 #     sub.base_radius its size. Meanwhile, you have the sub's position as sub.x and
 #     sub.depth. Find the straight-line distance from the sub to the
-#     base's center using the Pythagorean theorem - the sideways gap and
+#     base's center using the Pythagorean theorem. The sideways gap and
 #     the depth gap are the two legs of a right triangle, the straight-line
 #     distance is the hypotenuse. Subtract sub.base_radius to get how far
 #     outside the *edge* you are (0 or negative once you're inside it -
@@ -99,18 +99,18 @@ DIVE_MS = 400
 #     circle), then:
 #         - 0 or negative (you're inside) -> return "IN RANGE"
 #         - otherwise -> return format_distance() of that edge distance
-#     Also value-returning, and also nothing to copy - this is new too.
+#     Also value-returning, and also nothing to copy. This is new too.
 #
 # draw_dashboard(screen, sub, alert)
 #     Everything frame() used to do with draw_hull_status/draw_hud_text:
 #     the hull status, the "O2: ..." line, the "STATUS: ..." line (colored
-#     to match - the if/elif/else that used to pick that color goes here
-#     too), and the controls line at the bottom - now reading exactly
-#     "DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit" (updated
-#     for this week's new keys). `alert` is handed to you already worked
+#     to match: the if/elif/else that used to pick that color goes here
+#     too), and the controls line at the bottom, now reading exactly
+#     "S dive   W rise   A/D drift   F light   ESC quit" (updated
+#     for this checkpoint's new keys). `alert` is handed to you already worked
 #     out, since it's computed in frame before you pass it to this function.
 #
-#     Two more lines, and these are new - nothing to copy for either.
+#     Two more lines, and these are new, so there is nothing to copy for either.
 #
 #     Add a draw_hud_text call reading exactly "DRIFTED: " followed by
 #     whatever format_distance(sub.total_drift) returns. sub.total_drift is a
@@ -126,13 +126,13 @@ DIVE_MS = 400
 #     other two.
 #
 # handle_controls(sub)
-#     Everything frame() used to do with handling DOWN / UP / L.
+#     Everything frame() used to do with handling S / W / F.
 #       (NOT DRAWING these controls though, that should be done above)
-#     PLUS something new this week, not in Checkpoint 4: LEFT and RIGHT now
-#     let you drift sideways. There's nothing to copy for that part - mirror
-#     the exact shape of your DOWN/UP lines instead:
-#         - LEFT held -> sub.moving_left = True
-#         - RIGHT held -> sub.moving_right = True
+#     PLUS something new in this checkpoint, not in Checkpoint 4: A and D now
+#     let you drift sideways. There's nothing to copy for that part, so mirror
+#     the exact shape of your S/W lines instead:
+#         - A held -> sub.moving_left = True
+#         - D held -> sub.moving_right = True
 #     The engine applies the actual movement and keeps the odometer; you're
 #     just setting the flag, same as you already do for sub.descending/
 #     sub.ascending.
@@ -143,8 +143,8 @@ DIVE_MS = 400
 
 
 def frame(sub, screen):
-    """The engine calls this ~60 times a second. Much shorter now - your
-    functions from this week, plus draw_depth_ticks/draw_sonar_rings from
+    """The engine calls this ~60 times a second. Much shorter now. Your
+    functions from this checkpoint, plus draw_depth_ticks/draw_sonar_rings from
     Checkpoint 4, do all the actual work. Nothing to change here."""
     draw_sonar_rings(screen, sub)
     draw_depth_ticks(screen, sub)
@@ -157,15 +157,15 @@ def frame(sub, screen):
     handle_controls(sub)
 
 
-# ============ CHECKPOINT 4 (carried over) - reference versions =============
+# ============ CHECKPOINT 4 (carried over): reference versions =============
 #  Your four functions from Checkpoint 4. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def read_valid_depth():
     depth = int(input("Target depth (m): "))
     while depth < 1 or depth > 6000:
-        print("Out of range - enter 1 to 6000.")
+        print("Out of range. Enter 1 to 6000.")
         depth = int(input("Target depth (m): "))
     return depth
 
@@ -208,9 +208,9 @@ def draw_sonar_rings(screen, sub):
 # ============ end Checkpoint 4 ==============================================
 
 
-# ============ CHECKPOINT 3 (carried over) - reference versions =============
+# ============ CHECKPOINT 3 (carried over): reference versions =============
 #  Your five functions from Checkpoint 3. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clamp_battery(battery_pct):
@@ -252,13 +252,13 @@ def overall_alert(hull_label, oxygen_label):
 # ============ end Checkpoint 3 ==============================================
 
 
-# ============ CHECKPOINT 2 (carried over) - reference version ==============
+# ============ CHECKPOINT 2 (carried over): reference version ==============
 #  Your pre-dive intake from Checkpoint 2. Working reference version, so the
-#  game runs - replace it with your own if you have it.
+#  game runs. Replace it with your own if you have it.
 # =============================================================================
 if __name__ == "__main__":
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     pilot = input("Pilot name: ")
     target_depth = read_valid_depth()

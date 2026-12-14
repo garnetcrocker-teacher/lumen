@@ -1,5 +1,6 @@
 """
-Copy the canonical engine.py (repo root) into every checkpoints/cpNN/ folder,
+Copy the canonical engine.py (repo root) into every checkpoints/cpNN/ folder
+(and the midterm_project and final_project folders),
 and the canonical radio.py into every folder that already has one (cp08 on).
 
 Run this whenever you edit engine.py:
@@ -26,7 +27,7 @@ def engine_version(path):
 
 
 def main():
-    checkpoints = sorted((ROOT / "checkpoints").glob("cp*"))
+    checkpoints = sorted((ROOT / "checkpoints").glob("cp*")) + [ROOT / "checkpoints" / "midterm_project", ROOT / "checkpoints" / "final_project"]
     if not SRC.exists():
         raise SystemExit(f"no engine.py at {SRC}")
     for folder in checkpoints:

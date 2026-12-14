@@ -1,7 +1,8 @@
 # LUMEN - instructor guide
 
 A semester-long Pygame project for Intro to Python (Gaddis, *Starting Out with
-Python*). Students build one game across 12 checkpoints, one per module.
+Python*). Students build one game across ten checkpoints (cp02 to cp11), one per module, plus a
+midterm project and a final project.
 
 **Carry-forward model.** From cp03 on, each checkpoint's `main.py` contains a
 marked section for every earlier checkpoint plus the new week's blanks. Earlier
@@ -32,7 +33,9 @@ lumen/
   checkpoints/
     cp02_io/             main.py + briefing.md + check.py + engine.py (copy)
     cp03_decisions/
-    ...                  cp04 ... cp12 (to be built)
+    ...                  cp04 ... cp11_inheritance
+    midterm_project/     the project after cp07 (main, briefing, crash check, engine)
+    final_project/       the project after cp11 (main, briefing, crash check, engine, radio)
   solution/              reference answers - DO NOT distribute
   tools/
     sync_engine.py       copies engine.py into every checkpoint folder
@@ -49,7 +52,7 @@ python tools/sync_engine.py
 That copies it into every `checkpoints/cpNN/` folder (each ships as a
 self-contained zip, so each needs its own copy). Bump `ENGINE_VERSION` in
 `engine.py` when you make a change students must pick up, and tell them in the
-Canvas announcement: "replace your engine.py; it should say ENGINE_VERSION 1.1".
+Canvas announcement: "replace your engine.py; it should say ENGINE_VERSION 1.3".
 
 ---
 
@@ -140,17 +143,17 @@ proctored module tests.
 | **cp02_io** | Sep 1, 8 | 2 - Input/Processing/Output | Terminal pre-dive intake: `input()`, `int()`/`float()`, arithmetic, formatted `print()` | dive plan saved with correct types; briefing printed |
 | **cp03_decisions** | Sep 10, 15 | 3 - Decisions & Boolean Logic | Bodies of `clamp_battery()` (if), `hull_status()`, `oxygen_state()` (if/elif/else), `can_descend()` (3-arg `and` chain), `overall_alert()` (elif + `or`, order-sensitive) | 28 known input/output cases, boundary- and ordering-focused |
 | **cp04_loops** | Sep 17, 22 | 4 - Repetition | `while` input-validation (`read_valid_depth`) and a `while` launch countdown with an `if`/`else` inside it (`countdown_to_dive`, beeps via new `engine.play_tone`/`engine.wait`); `for` loop over `range()` coloring the depth gauge by a decision reused from cp03's `hull_status`; `for` loop over `PULSE_COUNT` animating an outward-sweeping, battery-scaled sonar ping via `engine.now()` and `%` wraparound | boundary-focused value checks; countdown text/beep-order/wait-count checks; tick position + color; sonar radius at controlled `(power, t)` combinations |
-| **cp05_functions** | Sep 24, 29, Oct 1 | 5 - Functions | `frame()`'s two real jobs (drawing the dashboard, reading the keyboard) split into two void functions students name and write entirely themselves - no `def` line given, unlike every other checkpoint. `handle_controls()` also gains unbounded sideways movement (`LEFT`/`RIGHT` -> `sub.moving_left`/`sub.moving_right`, two more flags in the exact shape of the existing ones) - genuinely new, not copyable from cp04. Two more functions are value-returning: `format_distance(meters)` turns the engine's new `sub.total_drift` odometer into "340 m"/"1.2 km", and `distance_to_base(sub)` computes the real straight-line distance to the edge of a circular recharge base itself (`dx`/`dy`/sqrt/subtract radius - depth counts, not just sideways position; the base refills O2/power instead of draining them while the sub sits inside it) and turns that into "340 m"/"IN RANGE" by calling `format_distance` internally - both called from inside `draw_dashboard()`, so students see a void function calling value-returning ones of their own, one of which calls another | key-handling side effects incl. the `can_descend` gate and the new drift flags; exact draw calls (text/position/size/color) with no extras or omissions, checked across all three alert levels; `format_distance()`'s and `distance_to_base()`'s formatting branches each checked directly |
+| **cp05_functions** | Sep 24, 29, Oct 1 | 5 - Functions | `frame()`'s two real jobs (drawing the dashboard, reading the keyboard) split into two void functions students name and write entirely themselves - no `def` line given, unlike every other checkpoint. `handle_controls()` also gains unbounded sideways movement (`A`/`D` -> `sub.moving_left`/`sub.moving_right`, two more flags in the exact shape of the existing ones) - genuinely new, not copyable from cp04. Two more functions are value-returning: `format_distance(meters)` turns the engine's new `sub.total_drift` odometer into "340 m"/"1.2 km", and `distance_to_base(sub)` computes the real straight-line distance to the edge of a circular recharge base itself (`dx`/`dy`/sqrt/subtract radius - depth counts, not just sideways position; the base refills O2/power instead of draining them while the sub sits inside it) and turns that into "340 m"/"IN RANGE" by calling `format_distance` internally - both called from inside `draw_dashboard()`, so students see a void function calling value-returning ones of their own, one of which calls another | key-handling side effects incl. the `can_descend` gate and the new drift flags; exact draw calls (text/position/size/color) with no extras or omissions, checked across all three alert levels; `format_distance()`'s and `distance_to_base()`'s formatting branches each checked directly |
 | **cp06_files** | Oct 6, 8 | 6 - Files & Exceptions | Back to Module-4-style `def` line + docstring + placeholder body (`pass`/`return 0, 0.0, 0.0, 0.0`) - cp05's bare-comment "write your own def line" was specific to a module about defining functions, not a new permanent style. Three functions: `save_dive_log(pilot, depth, alive, path)` appends one CSV row per dive (`pilot,depth,outcome`) to `dive_log.csv`, writing a header first if the file doesn't exist yet (`os.path.exists`, not an exception - append mode never raises `FileNotFoundError`); `load_dive_stats(path)` reads that same log back and returns `(count, average, minimum, maximum)` as a 4-tuple, wrapping the read in `try`/`except FileNotFoundError` for a fresh install and each row's depth conversion in its own `try`/`except ValueError` to skip a corrupted line instead of crashing; `save_best_dive(pilot, depth, alive, path)` reads a *second* file, `best_dive.txt`, wrapping that read in `try`/`except FileNotFoundError` too, and only overwrites it - in write mode (`"w"`) - when this dive is both `alive` and deeper than whatever depth it just read back out. Most dives leave the file untouched, so this is a read-compare-then-maybe-write, a genuinely different shape from `save_dive_log`'s unconditional append. All three are called from provided (not student-written) intake/post-dive wiring; `engine.run()` returns the final `sub` so `main.py` can log how the dive ended | header written exactly once, never duplicated on later calls; correct `SURVIVED`/`LOST` outcome; `load_dive_stats()`'s count/average/min/max all checked against several out-of-order logged depths, not just the first or last row, plus `(0, 0.0, 0.0, 0.0)` on a missing file and a corrupted row skipped without crashing; `save_best_dive()` checked to set the record on the first survived dive, leave it alone against both a shallower survived dive and a deeper *unsurvived* one, and overwrite it only when a later dive is both alive and deeper |
 | **cp07_lists** | Oct 15, 20, 22 | 7 - Lists & Tuples | `def` line + docstring + placeholder body again. Creatures are `(x, depth, speed)` tuples in one provided `creatures` list. Six functions: `spawn_creatures(sub, count)` builds a list with `append` and the `random` module; `distance_to_creature(sub, creature)` indexes or unpacks a tuple and redoes the Pythagorean distance, called from two other functions; `update_creatures(creatures, seconds)` loops by index and rebuilds each tuple in place, since tuples are immutable; `cull_creatures(sub, creatures)` filters into a new list (no remove-while-iterating); `sonar_contacts(sub, creatures)` filters by a power-scaled range, then sorts; `draw_creatures(screen, sub, creatures)` loops, unpacks, and finally uses `world_x_to_screen`, with `facing` from the sign of the speed. `frame()` is provided and runs update/cull/spawn around the sub, so the endless world keeps a small crowd near the player | 22 checks: spawn count, tuple shape, bounds on both sides of `sub.x`, depth floor, speed range, randomness; distance in every direction; in-place update; cull by straight-line distance incl. runs of far creatures; sonar sorted, power-scaled, depth counted; draw position, screen argument, and facing |
 | **cp08_strings** | Oct 27 | 8 - More About Strings | `def` + docstring + placeholder again. Five functions behind two game features. Dive IDs: `clean_name(raw)` tidies a typed pilot name (strip, collapse whitespace, capitalize each word with an index and a slice, `"Unknown"` if blank), `make_dive_id(name, number)` builds `NR-0007` (initials, hyphen, zero-padded f-string), `parse_dive_id(dive_id)` reads it back as `(initials, int)` or `None` using negative slices and `isalpha`/`isupper`/`isdigit`. Surface transmissions: `unwrap_transmission(packet)` strips `>>...<<` with `startswith`/`endswith` and a slice (`None` if damaged), `decode_transmission(message, shift)` is a Caesar shift back using a loop over the string, `find`, `%`, and case handling. `frame()` shows `DIVE NR-0007` top right (red `DIVE ID ERROR` if the student's own functions disagree) and a provided radio that fades decoded messages on and off the bottom of the screen, so a wrong decoder shows as gibberish. Messages are event driven (a new sonar contact, light off in the dark, oxygen/hull/battery/base alerts) plus random chatter from three callers; about one friendly packet in ten is damaged to show `SIGNAL LOST` | 23 checks: name cleanup cases, ID format/padding/initials, parse valid/invalid shapes and characters and round trip, unwrap valid/damaged/inner `<>`, decode basic/wraparound/case/non-letters/shift 0, and one end-to-end check that sends UNKNOWN calls through `radio.send`/`next_packet` and decodes them at all 25 shifts |
 | **cp09_dicts** | Oct 29, Nov 3 | 9 - Dictionaries & Sets | `def` + docstring + placeholder again. A field guide: provided `CATALOG` (code -> `{name, points, low, high, speed_low, speed_high}`), a `STATION_RECORDS` set, a `discovered` set, and `field_guide.dat`. Seven functions: `species_for(depth, speed)` loops a nested dict for the entry whose depth band and speed band both hold the creature (depth bands overlap, speed separates them); `census(creatures)` counts species into a dict; `scan_creatures(sub, creatures, discovered)` finds species within `SCAN_RANGE_M`, adds new ones to the passed-in set and returns them sorted (the reference solution adds each code to the set as it finds it, so repeats skip themselves, and finishes with `list.sort()` from cp07; the briefing mentions `sorted()` and `list(some_set)` as extra knowledge); `collection_score(discovered)` sums points through the dict; `compare_guides(mine, station)` returns a dict of four sets (`&`, `-`, `-`, `|`) against the station's records; `save_field_guide`/`load_field_guide` use `pickle` in binary mode, with an empty set when the file is missing. `frame()` shows the guide count and value, the station comparison counts, a NEARBY census line, and a banner when a species is found | 29 checks: species by depth and speed (edges, negative speeds, overlap), census counts with no zero entries, scan range/dedupe/sorted/mutates the set, scores, the four `compare_guides` sets (plus identical/empty guides, inputs unchanged), real pickle file, round trip, missing file, overwrite |
 | **cp10_classes** | Nov 5, 10, 12 | 10 - Classes & OOP | Class and `def` lines + docstrings given. Two student classes and one function: `Creature` (`__init__` stores x/depth/speed and `kind` from cp09's `species_for`, `distance_to(sub)`, `update(seconds)`, `draw(screen, sub)` calling `engine.draw_creature(..., kind)`, `__str__`), `Sonar` (`__init__`, `update(sub, seconds)` tracks still time, `range_m(power)` with a quiet bonus), and `spawn_creatures` returning `Creature` objects. Provided: a `Game` class (all the loose globals in one object), species looks in the engine, a TRACKING line using `__str__`, the sonar range ring and quiet-bonus HUD | 25 checks: attributes and `kind` (via `species_for`), distance with depth, update mutates in place and objects stay independent, `__str__` format and rounding, `draw` position/facing/kind (engine call recorded), Sonar init/still time/reset on x or depth/`STILL_MOVE_M`/cap/power, spawn objects/sides/limits |
 | **cp11_inheritance** | Nov 17 (due with cp10) | 11 - Inheritance | Class and `def` lines + docstrings given. Three small subclasses of cp10's `Creature` and one function: `Jellyfish` (`__init__` with `super()` adds `anchor_depth` and `age`; `update` calls `super().update` then bobs with `math.sin`), `Anglerfish` (`draw` calls `super().draw` then `engine.draw_glow`, bigger when the sub is within `LURE_NEAR_M`), `Leviathan` (`__init__(x, depth, speed, prey)` adds `prey` and `cruise_speed`, `is_hunting()` is light on and within `HUNT_SIGHT_M`, `update` swims at `HUNT_SPEED` and sinks at `HUNT_SINK` toward the sub, else back to cruise, then `super().update`), and `make_creature(x, depth, speed, sub)` choosing the class by `species_for` (if/elif ladder). `spawn_creatures` is given with one line to change. Provided: carried cp10 `Creature` and `Sonar` above the YOUR CODE block (a subclass needs its parent defined first), `nearest_hunter` using `isinstance`, a red edge warning, a HUNTING line, and an UNKNOWN radio line | 20 checks (5 points each): subclass and inherited attributes, `anchor_depth`/`age`, sideways drift plus age, bob range and start, angler still drawn as a creature, glow size far and near, Leviathan attributes, inherited `distance_to` and `__str__`, `is_hunting` light and range, hunting left and right, depth chase up and down, return to cruise speed, `make_creature` classes and plain species and passed values, `spawn_creatures` classes and limits, one loop over a mixed list |
-| **cp12_recursion** | Nov 19 | 12 - Recursion | Recursive trench generator (shrinking depth budget) OR recursive sonar flood-fill of a cavern | base case terminates; bounded depth; output shape correct |
-| **Final** | Dec 1, 3 | - | Pick 1-2 from a feature menu + README mapping features to modules | chosen feature works; full loop runs end to end |
+| **midterm_project** | after cp07, plus a buffer class period | Modules 1 to 7 | A feature of their own that runs during the dive, about 35 lines or more, using two different major ideas from functions, lists or tuples, files, and exceptions, plus a video of at least 7 minutes that explains every line | `check.py` only finds crashes (see "The two projects") |
+| **final_project** | last two weeks | Modules 1 to 11 | The same, about 60 lines or more, two different major ideas from classes, inheritance, lists or tuples, dictionaries or sets, files, strings, and functions, plus a video of at least 10 minutes | `check.py` only finds crashes |
 
-Dec 8 is the comprehensive final exam - not project work.
+The comprehensive final exam is separate from the projects. (cp12, recursion, was dropped after Fall 2026.)
 
 ### Concept-scaffolding rule
 
@@ -175,7 +178,7 @@ individual checkpoint:
 |---|---|---|---|
 | Syntax scaffolding | cp02-cp04 | 2-4 | Near-literal on *values*: exact rules/thresholds as a table, a worked micro-example, and any brand-new engine API named explicitly (they can't guess `engine.draw_ring` exists). Not near-literal on *logic*: describe what a loop/condition needs to do in prose, don't hand them the assignment lines to copy. (cp04's `draw_sonar_rings` was rewritten from a literal code block to this prose style after review - see note below.) |
 | Concept pointers | cp05-cp09 | 5-9 (Functions, Files, Lists, Strings, Dicts) | Name the right tool or pattern ("you need something that builds a list one item at a time - which list method does that?"). No ready-to-paste code. |
-| Debugging prompts | cp10-cp12 | 10-12 (Classes, Inheritance, Recursion) | Socratic only - "what does printing X right before the return show you?" No syntax at all. Fewer hints too (1-2, not 4-5). |
+| Debugging prompts | cp10-cp11 | 10-11 (Classes, Inheritance) | Socratic only - "what does printing X right before the return show you?" No syntax at all. Fewer hints too (1-2, not 4-5). |
 | Final project | - | - | No built-in hints - office hours / discussion board is the hint. |
 
 What does **not** fade: `check.py`'s `[FAIL] ... (got X, expected Y)` output.
@@ -203,7 +206,7 @@ inside `frame()`, so it rendered before `_draw_darkness` and got covered.
 
 ### Horizontal movement - what it's for, and where it's going
 
-cp05 adds `LEFT`/`RIGHT` (`sub.moving_left`/`sub.moving_right`, applied in
+cp05 adds `A`/`D` (`sub.moving_left`/`sub.moving_right`, applied in
 `_update_systems` exactly like `descending`/`ascending`) as its "make this
 week substantial" addition, once two manufactured functions got cut and the
 checkpoint was left feeling too thin. `sub.x` already existed
@@ -234,7 +237,7 @@ needing to invent new background art.
 This is an `engine.py` change, made by the instructor, not a student
 hand-off - fully consistent with retiring the ownership-migration plan
 above. `handle_controls()` only sets the two flags, mirroring the existing
-`DOWN`/`UP` lines exactly; all the rendering and physics-application
+`S`/`W` lines exactly; all the rendering and physics-application
 complexity stays engine-side, same as `draw_ring`/`play_tone` before it.
 
 `_draw_base_hud` now also shows a `POSITION` line right under `DEPTH`
@@ -261,7 +264,7 @@ cp05's sideways movement gives it something to show.
 
 Even with sideways movement added, cp05's two functions were still mostly
 transcription (copy from Checkpoint 4) plus two one-line mirrors of the
-`DOWN`/`UP` pattern - not much genuinely new thinking. Rather than invent a
+`S`/`W` pattern - not much genuinely new thinking. Rather than invent a
 third function that decomposes existing logic (the `alert_color`/
 `current_alert` mistake from earlier in this checkpoint's history), the fix
 adds a genuinely new mechanic tied to the movement feature itself: the
@@ -873,7 +876,7 @@ Behavior, with the constants in `main.py`:
 - Anglerfish glow: `engine.draw_glow(screen, pos, LURE_RADIUS or LURE_RADIUS_NEAR, LURE_COLOR)` at the creature's position, 70 px normally and 115 px within 60 m, color (14, 11, 4). `draw_glow` stacks six additive layers and ignores alpha, so the color has to be tiny: the first try (18/38 px, (200, 150, 60)) was an opaque orange ball, and (90, 65, 25) at 16/30 still read as a yellow ball. A wide, very dim halo reads as light spilling into the water.
 - Explanations (2026-11-30 pass): the Jellyfish `update` briefing teaches `math.sin` first (a table of inputs and outputs), then gives four ordered steps and a table of depths to check against (100.0 built, then 105.6, 104.1, 97.3, 94.0 at ages 1 to 4). It stays in words, so students still write the line. `Leviathan.update`, `Anglerfish.draw` and `make_creature` also have numbered steps, and the Leviathan has a worked number check.
 - Leviathan hunts the LIGHT, not the noise: `is_hunting` is `prey.light_on and distance_to(prey) <= HUNT_SIGHT_M` (250 m). Hunting sets `speed` to plus or minus `HUNT_SPEED` (9 m/s) and moves `depth` toward the sub at `HUNT_SINK` (5 m/s); losing the light restores `cruise_speed`, which is why the extra attribute exists. The sub can outrun it (15 m/s sideways, 24 m/s up).
-- Provided effects: `nearest_hunter` (uses `isinstance(creature, Leviathan)`) drives a red edge vignette that grows as it closes, a `SOMETHING IS HUNTING YOUR LIGHT. PRESS L.` line, and an `UNKNOWN` radio alert (`I SEE YOUR LIGHT.`). Nothing bites: the Leviathan is atmosphere, not damage. Turning the light off hides you but also blinds you, so the cp10 sonar and `TRACKING` line are how you follow it in the dark.
+- Provided effects: `nearest_hunter` (uses `isinstance(creature, Leviathan)`) drives a red edge vignette that grows as it closes, a `SOMETHING IS HUNTING YOUR LIGHT. PRESS F.` line, and an `UNKNOWN` radio alert (`I SEE YOUR LIGHT.`). Nothing bites: the Leviathan is atmosphere, not damage. Turning the light off hides you but also blinds you, so the cp10 sonar and `TRACKING` line are how you follow it in the dark.
 
 The Leviathan only appears below 1200 m, where the hull loses (depth - 1000) * 0.02 percent per second (4 percent per second at 1200 m), so students see it on a short heavy-ballast dive (100 kg dives at about 38 m/s). That is the "reward for going deep" and the hook for the parked upgrade shop (hull rating, oxygen, light, sonar paid with guide points) and a biting Leviathan as final-project ideas.
 
@@ -1059,52 +1062,61 @@ every checkpoint, same as `check.py` always has been. No sync rework needed.
 
 ---
 
-## Final project (an open-ended feature plus a video)
+## The two projects (midterm and final)
 
-**Files:** `checkpoints/final_project/` (`main.py` starter, `briefing.md`, `check.py`, `engine.py`, `radio.py`), `solution/final_project_example_main.py` (a calibration example), `Canvas Specs/final_project_canvas_spec.json`, and the paste-ready HTML plus upload folder in `Canvas Specs/manual_paste/`.
+Both projects work the same way. Students add a feature of their own to the game and record a screen-recorded video that explains all of their code. The video is the integrity mechanism, and neither project is autograded. The midterm project is practice for the final: smaller feature, shorter video, Modules 1 to 7 only. Rules changed after Fall 2026 (202630), when the final's requirements turned out to be too loose: students scraped by with the minimum video, some features were only a pre-dive screen, and "course ideas" was unclear.
 
-**Idea:** students add something of their own to the finished game that clearly changes how it plays, and explain it in a screen-recorded video of at least 5 minutes (no maximum). The video is the integrity mechanism. A feature that works but cannot be explained earns little, and the rubric puts 50 of the 100 points on the video. The project is deliberately open and not autograded.
+| | Midterm project | Final project |
+|---|---|---|
+| Folder | `checkpoints/midterm_project/` | `checkpoints/final_project/` |
+| Starter `main.py` | the game after cp07 (reference versions of cp02 to cp07), no `Game` class, no radio | the game after cp11 (everything), `Game` class, radio, species, classes |
+| Calibration example | `solution/midterm_project_example_main.py` (Oxygen Bubbles with tuples, 43 lines) | `solution/final_project_example_main.py` (Oxygen Bubbles with a `Bubble` class and a `GoldenBubble` subclass, 63 lines) |
+| Minimum new or changed code | about 35 lines | about 60 lines |
+| Major ideas (two different, each a real part of the feature) | functions with parameters and return values, a list or tuple that changes, a file, exceptions | a class, inheritance, a changing list or tuple, a dictionary or set, a file, string work, functions with parameters and return values |
+| Minimum video | 7 minutes (intro 30 s, demo 1 min, walkthrough 3 min, live change 1 min, problem 1 min, next 30 s) | 10 minutes (intro 30 s, demo 1:30, walkthrough 5 min, live change 1:30, problem 1 min, next 30 s) |
+| Students may edit | `main.py`, `engine.py` | `main.py`, `engine.py`, `radio.py` |
+| Canvas | `Canvas Specs/midterm_project_canvas_spec.json` and `manual_paste/` | `Canvas Specs/final_project_canvas_spec.json` and `manual_paste/` |
+| Timing | after cp07, with a buffer class period (you plan this in the calendar) | the last two weeks |
 
-**The starter.** `main.py` is the cp11 reference with every checkpoint working, so a student who skipped checkpoints can still do the project. The `INSTRUCTOR REFERENCE` header and `sys.path` shim are gone. The header says students may edit anything. There are no markers or notes to fill in: you find their changes by comparing with the starter (see below).
+**Rubric (100, both projects).** Significant and noticeable 25, it works 15, course ideas 10, video code explanation 30, video live change and problem 15, video delivery 5. You set the overall weight in the gradebook.
 
-**Students may edit anything**, including `engine.py`, `radio.py`, and constants. Tuning is welcome and often needed (below about 1,000 m the hull takes `(depth - 1000) * 0.02` percent per second, so a sub dies in 15 to 25 seconds at the Leviathan's depth, which makes Leviathan features hard until the student raises `sub.rated_depth` or lowers the damage rate in `engine.py`). Tuning alone is not the feature. Students submit `engine.py` and `radio.py` only if they changed them. The briefing says so.
-
-**check.py is not a grade.** It is a crash finder. It plays the real game loop headless for about 1,200 frames at 50, 450, 900, and 1,350 m, light on and off, drifting both ways, pressing every key in `engine._KEYMAP` (so keys a student adds are covered) every 10 frames, and reports the first crash with its file and line. It prints no score, because students have been trained to treat a passing check as full credit, and the briefing, the Canvas text, and the script's own output all say passing earns nothing. `tools/grade.py` does not apply to the final (no score line, and it would replace a student's edited `engine.py` with the canonical one).
-
-**Calibration example.** `solution/final_project_example_main.py` is "Oxygen Bubbles": one class, two functions, hooks in `Game.__init__` and `frame()`, 45 statements, and it passes the crash check. It is near the lower end of "significant and noticeable" (it changes how you manage oxygen on a dive). A student feature should be at least that noticeable. A student who does a smaller amount that clearly changes play, and explains it well, should still do well.
-
-**Extra credit.** If you judge a project to go above and beyond the requirements and the video makes it clear it is well explained and the student's own work, you grant extra credit. The amount is your judgment, and it is stated at the end of the briefing and the Canvas text.
-
-**No line-count requirement.** The briefing says there is no strict number of lines; the line ranges on the ideas are rough guides, and the standard is "significant and noticeable".
-
-**Rubric (100).** Significant and noticeable 25, it works 15, course ideas 10, video code explanation 30, video live change and problem 15, video delivery 5. No points come from a program.
-
-**Policy (the briefing and Canvas text say these):**
-- Video: at least 5 minutes, no maximum, and every per-part time is a minimum. It must be a real screen recording made on the computer (not a phone filming the screen), with clear audio and readable text. No recording software is recommended. The briefing tells students how to zoom Visual Studio Code (`Ctrl` and `+` or `-`).
-- There are NO follow-up questions: you do not have time, and the briefing says so. A video that does not make it clear the student understands the work and can explain it as their own loses points, however well the game works.
-- Help and AI: **AI tools are banned for writing or suggesting code, stated explicitly.** Collaboration with classmates is welcome and encouraged (talking, explaining, getting unstuck), but the project is solo: everyone builds and submits their own, the requirements are identical, and copying a classmate's code is not allowed. The book, lectures, checkpoints, and internet searching are allowed for looking things up, but all submitted code must be the student's own (no pasting code found online). Students may reuse and adapt code they were given, and must understand and explain it. Anything that helped with a specific part (a classmate, a tutor, a website that gave an idea or technique) must be mentioned in the video, with what it helped with and what they learned, and explained in their own words. Code found online must not be blindly pasted in.
-- Course ideas: the new code must use at least two distinct major topics (classes, inheritance, lists, dictionaries or sets, files, strings, functions with parameters and return values), not the same one twice.
+**The rules (the briefings and Canvas text say these, and they are the standard you grade against):**
+- **It runs in the dive and changes how the game plays.** A menu, question, or screen before the dive, a report after it, a separate window or popup (tkinter popups froze the game in 202630), a mini game outside the dive, a purely cosmetic change, or retuned numbers do not count as the feature. A pre-dive question or end-of-dive report is fine as an extra.
+- **Line minimum.** Lines the student wrote or changed, not counting blank lines, comments, docstrings, or unchanged copies. Do not accept padding or several statements squeezed onto one line.
+- **Two different major ideas**, each one a real part of the feature (delete it and the feature changes). Loops, `if`, arithmetic, `input()`, and `print()` never count. The student must say which two in the video.
+- **The video explains every line they wrote or changed.** Unexplained code earns no video credit. Per-part times are minimums.
+- AI tools are banned for writing or suggesting code. Collaboration with classmates is welcome and encouraged, but the project is solo and copying code is not allowed. The book, lectures, checkpoints, and internet searches are fine for looking things up, but no pasting code from online. Anything that helped with a specific part must be mentioned in the video.
+- No follow-up questions. The video has to stand on its own, and an unconvincing video loses points however well the game works.
+- Students do not need to run their idea by you (the briefings only say they may email a two-sentence description for the final, and not at all for the midterm). Ideas are not assigned.
 - Submission is `main.py` (plus `engine.py` and `radio.py` if changed) and the video file, or the video link in the submission comment box. Allowed extensions: `py mp4 mov m4v webm mkv avi wmv`.
-- Students may email a two-sentence plan first, so you can steer the size.
-- The ideas list is labeled as general, random ideas to get students thinking, many of them involved, and a cut-down version or a simpler idea is fine.
+- Extra credit is your judgment, for projects that go well beyond the requirements and are clearly the student's own and well explained.
+
+**check.py is not a grade.** It is a crash finder. It plays the real game loop headless for about 1,200 frames at 50, 450, 900, and 1,350 m, light on and off, drifting both ways, pressing every key in `engine._KEYMAP` (so keys a student adds are covered) every 10 frames, and reports the first crash with its file and line. It prints no score, and its output says that passing earns nothing. `tools/grade.py` does not apply to either project (no score line, and it would replace a student's edited `engine.py` with the canonical one).
+
+**Students may edit anything**, including `engine.py`. Tuning is welcome and often needed (below about 1,000 m the hull takes `(depth - 1000) * 0.02` percent per second, so a sub dies in 15 to 25 seconds at the Leviathan's depth, which makes Leviathan features hard until the student raises `sub.rated_depth` or lowers the damage rate in `engine.py`). Tuning alone is not the feature. A student who adds a key to `engine._KEYMAP` must submit `engine.py`, or the key will not work when you run the game.
 
 **Grading workflow.**
-1. See what the student changed: `git diff --no-index --stat checkpoints/final_project/main.py <their main.py>` for the size, then the same without `--stat` for the content. Do the same for `engine.py` and `radio.py` if they submitted them.
+1. See what the student changed: `git diff --no-index --stat checkpoints/<project>/main.py <their main.py>` for the size, then the same without `--stat` for the content. Do the same for `engine.py` (and `radio.py` for the final) if they submitted them. The Grading Pipeline script `py_final_check.py` was written for the final. For the midterm it needs `checkpoints/midterm_project` as the starter and cp07 as the baseline, so adapt it before grading.
 2. Run their game: put their `main.py` (and `engine.py` and `radio.py`, theirs if submitted, the originals if not) in one folder and run `python main.py`. Run `python check.py` there if you want to see whether it crashes.
-3. Watch the video against the rubric. The live change is the best single test: ask whether the student predicted the result before running it, and whether the change altered behavior and not just a word or color.
-4. Because there are no follow-up questions, the video is the whole evidence. Score it using the questions below.
+3. Count their lines against the minimum, and check the feature against the rules above (does it run in the dive, does it change play, are there two real major ideas).
+4. Watch the video against the rubric. Check that every changed line was explained. The live change is the best single test: ask whether the student predicted the result before running it, and whether the change altered behavior and not just a word or color.
+5. Because there are no follow-up questions, the video is the whole evidence. Score it using the questions below.
 
 **What a strong video answers (use these to judge, since you will not be asking them):**
 - Walk me through what happens on the frame where the player presses the key for your feature.
 - What would the player see if you set the main number (a cooldown, a cost, a radius) to 0? To a huge value?
-- Why did you keep this in `Game.__init__` and not in a global variable or inside `frame()`?
+- Why did you keep this where you did and not in a global variable or inside `frame()`?
 - What happens in your function when the list is empty? When there is only one item?
 - Which existing function calls your code, and where?
 - If I wanted to change X (pick something near their feature), which line would you edit?
 
-**Red flags in a video:** reading a script word for word, saying "it just does this" for a line, failing to predict the live change, naming the wrong function when asked what `frame()` calls, and code far beyond the course (comprehensions with nested conditions, lambdas, decorators, `dataclass`, techniques never taught).
+**Red flags in a video:** reading a script word for word, saying "it just does this" for a line, failing to predict the live change, naming the wrong function when asked what `frame()` calls, skipping the short lines, and code far beyond the course (comprehensions with nested conditions, lambdas, decorators, `dataclass`, techniques never taught). In 202630 the final project showed a large gap between project scores and exam performance, so treat a polished feature with a weak explanation as the main warning sign.
 
-**Gotchas.** World-layer drawing (`draw_glow`, `draw_text`, `draw_creature`) is hidden by the darkness outside the light cone, while `draw_hud_text` is always visible. The briefing explains this in "the toolbox", and it is the most likely "my feature is invisible" question. Keys the game knows are `UP DOWN LEFT RIGHT SPACE W A S D L E TAB`; the arrows and `L` are used, and a student who wants another key adds it to `engine._KEYMAP` and submits `engine.py`.
+**Gotchas.** World-layer drawing (`draw_glow`, `draw_text`, `draw_creature`) is hidden by the darkness outside the light cone, while `draw_hud_text` is always visible. The briefing explains this in "the toolbox", and it is the most likely "my feature is invisible" question. Keys the game knows are `W A S D F L E SPACE TAB UP DOWN LEFT RIGHT`; `W A S D` and `F` are used, and a student who wants another key adds it to `engine._KEYMAP` and submits `engine.py`. The midterm starter has no banner helper and no radio (both arrive in later checkpoints), so midterm features show messages with `engine.draw_hud_text` and a timer from `engine.now()`.
+
+## Controls (changed after 202630)
+
+The controls were arrows plus `L` in Fall 2026. They are now `S` dive, `W` rise, `A` and `D` drift, `F` light, and `Esc` to quit. The engine key table still includes the arrows and `L`, so they are free for student features. Engine version is 1.3. Every checkpoint's `main.py`, `briefing.md`, the cp05 check, the Canvas text, and the solutions were updated. The Canvas course for 202710 still has the old controls until the descriptions and files are replaced (see `Canvas Specs/manual_paste/UPLOAD_CHECKLIST.md`).
 
 ## Status of this repo
 
@@ -1114,4 +1126,6 @@ every checkpoint, same as `check.py` always has been. No sync rework needed.
 - [x] `cp11_inheritance` - finalized 2026-11-30 (main + briefing + check + solution + `cp11_canvas_spec.json`), pushed to GitHub; Canvas is manual, paste-ready HTML in `Canvas Specs/manual_paste/`; `cp12` (recursion) is dropped, the final project takes its place
 - [ ] `solution/lumen_full.py` - the finished game for playtesting - not built yet
 - [ ] `tools/build_zips.py` - one-command per-checkpoint zip builder - not built yet
-- [x] `final_project` - built locally 2026-12-01 (starter main + briefing + crash-only check + `solution/final_project_example_main.py` + `final_project_canvas_spec.json`); see the Final project section above; not on GitHub or Canvas yet
+- [x] `final_project` - built 2026-12-01, requirements tightened 2026-12-14 (60 line minimum, runs in the dive, defined major ideas, 10 minute video that explains every line); see "The two projects"
+- [x] `midterm_project` - built 2026-12-14 (starter is the game after cp07, 35 line minimum, 7 minute video, `solution/midterm_project_example_main.py`, Canvas spec and paste-ready HTML); not on Canvas yet
+- [x] Controls changed to WASD and F, engine 1.3, text cleanup of every checkpoint ("this week" became "this checkpoint", dashes removed), Canvas descriptions for cp02 to cp11 regenerated in `Canvas Specs/manual_paste/` with upload folders and a checklist

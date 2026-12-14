@@ -74,21 +74,21 @@ def frame(sub, screen):
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=alert_color)
 
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 
-    engine.draw_hud_text("DOWN dive   UP rise   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
 
 
-# ============ Checkpoint 2 (carried over) - reference version ==============
+# ============ Checkpoint 2 (carried over): reference version ==============
 if __name__ == "__main__":
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     pilot = input("Pilot name: ")
     target_depth = int(input("Target depth (m): "))

@@ -1,11 +1,11 @@
 """
-LUMEN - Checkpoint 6
+LUMEN: Checkpoint 6
 Module 6: Files & Exceptions
 
     Run the game:      python main.py      (press ESC or close the window to quit)
     Check your work:    python check.py
 
-Your job this week is the three functions in the YOUR CODE section
+Your job in this checkpoint is the three functions in the YOUR CODE section
 below: save_dive_log, load_dive_stats, save_best_dive. The def lines
 and docstrings are already written; fill in each body.
 
@@ -35,8 +35,8 @@ oxygen_state, can_descend, overall_alert), and Checkpoint 2's intake
 inside `if __name__ == "__main__":`. If you did those checkpoints,
 paste your own versions in over them.
 
-Controls once it runs: DOWN dive, UP rise, LEFT/RIGHT drift sideways,
-L toggle light.
+Controls once it runs: S dive, W rise, A/D drift sideways,
+F toggle light.
 """
 
 import os
@@ -157,9 +157,9 @@ def frame(sub, screen):
     handle_controls(sub)
 
 
-# ============ CHECKPOINT 5 (carried over) - reference versions =============
+# ============ CHECKPOINT 5 (carried over): reference versions =============
 #  Your four functions from Checkpoint 5. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def format_distance(meters):
@@ -191,7 +191,7 @@ def draw_dashboard(screen, sub, alert):
         color = (90, 200, 150)
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=color)
-    engine.draw_hud_text("DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   A/D drift   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
     engine.draw_hud_text("DRIFTED: " + format_distance(sub.total_drift),
                          (engine.WIDTH - 16, engine.HEIGHT - 26), size=13,
@@ -202,29 +202,29 @@ def draw_dashboard(screen, sub, alert):
 
 
 def handle_controls(sub):
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_down("LEFT"):
+    if engine.key_down("A"):
         sub.moving_left = True
-    if engine.key_down("RIGHT"):
+    if engine.key_down("D"):
         sub.moving_right = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 
 # ============ end Checkpoint 5 ==============================================
 
 
-# ============ CHECKPOINT 4 (carried over) - reference versions =============
+# ============ CHECKPOINT 4 (carried over): reference versions =============
 #  Your four functions from Checkpoint 4. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def read_valid_depth():
     depth = int(input("Target depth (m): "))
     while depth < 1 or depth > 6000:
-        print("Out of range - enter 1 to 6000.")
+        print("Out of range. Enter 1 to 6000.")
         depth = int(input("Target depth (m): "))
     return depth
 
@@ -267,9 +267,9 @@ def draw_sonar_rings(screen, sub):
 # ============ end Checkpoint 4 ==============================================
 
 
-# ============ CHECKPOINT 3 (carried over) - reference versions =============
+# ============ CHECKPOINT 3 (carried over): reference versions =============
 #  Your five functions from Checkpoint 3. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clamp_battery(battery_pct):
@@ -311,9 +311,9 @@ def overall_alert(hull_label, oxygen_label):
 # ============ end Checkpoint 3 ==============================================
 
 
-# ============ CHECKPOINT 2 (carried over) - reference version ==============
+# ============ CHECKPOINT 2 (carried over): reference version ==============
 #  Your pre-dive intake from Checkpoint 2. Working reference version, so the
-#  game runs - replace it with your own if you have it.
+#  game runs. Replace it with your own if you have it.
 #
 #  If you paste in your own, KEEP the lines marked NEW IN CHECKPOINT 6 below.
 #  They are not part of Checkpoint 2. Without them, no dives are logged and
@@ -325,14 +325,14 @@ if __name__ == "__main__":
     # <<< end new line <<<
 
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     # >>> NEW IN CHECKPOINT 6: keep this stats block >>>
     if count > 0:
-        print(f"{count} dive(s) logged - best {maximum:.1f} m, "
+        print(f"{count} dive(s) logged, best {maximum:.1f} m, "
               f"average {average:.1f} m, shallowest {minimum:.1f} m.")
     else:
-        print("No dives logged yet - this will be the first.")
+        print("No dives logged yet. This will be the first.")
     print()
     # <<< end new block <<<
 

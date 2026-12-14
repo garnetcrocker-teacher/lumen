@@ -79,7 +79,7 @@ def _report(score, total):
     if score == total:
         print("  All checks passed. Submit this output to Canvas.")
     else:
-        print("  Some checks failed - see [FAIL] lines above, fix, and re-run.")
+        print("  Some checks failed. See the [FAIL] lines above, fix them, and re-run.")
 
 
 if __name__ == "__main__":

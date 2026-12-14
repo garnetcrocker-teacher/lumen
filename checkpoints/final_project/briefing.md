@@ -1,8 +1,8 @@
-# LUMEN Final Project - Your Own Feature
+# LUMEN Final Project: Your Own Feature
 
 **Concepts:** everything you have learned: input and output, decisions, loops, functions, files, lists, strings, dictionaries, classes, and inheritance
 
-> **This briefing is long, and that is on purpose.** Most of it is ideas, a list of tools the game gives you, and a guide to the video. The assignment itself is simple to state: **add something of your own that clearly changes how the game plays, then explain it in a video that makes it obvious you understand your work.** Skim the headings first, and come back to the details when you need them.
+> **This briefing is long, and that is on purpose.** Most of it is the rules, a list of ideas, a list of tools the game gives you, and a guide to the video. The assignment itself is simple to state: **add something of your own that runs while the sub is diving and clearly changes how the game plays, then record a long video that explains all of your code.** Skim the headings first, and come back to the details when you need them.
 
 > **`check.py` does not grade this project.** In the checkpoints, a passing `check.py` meant you earned the points. Not this time. For the final project, `check.py` only plays your game on its own for a short while and tells you if it crashes. Passing it earns nothing by itself. Your grade comes from the feature you built and the video where you explain it.
 
@@ -10,9 +10,9 @@
 
 ## What this project is
 
-You have spent the semester building the LUMEN submarine game one checkpoint at a time. For the final project, you make it yours. You add **something of your own** to the game, and then you record a short video where you show it working and explain how and why your code works.
+You have spent the semester building the LUMEN submarine game one checkpoint at a time. For the final project, you make it yours. You add **something of your own** to the game, and then you record a video where you show it working and explain how and why every part of your code works.
 
-The feature does not have to be enormous. It does have to be **significant and noticeable**: it should clearly change how the game plays, so that someone who plays for a minute can tell it is there. It has to be more than editing a few existing lines.
+The feature has to be **significant and noticeable**. It has to run while the sub is diving, it has to clearly change how the game plays, and it has to be a real amount of code. The rules are in "What counts as a real feature" below, and they are stricter than the checkpoints were. Please read that section carefully.
 
 The video is a required part of the project. It is how you show me that you understand what you built. **A feature that works but that you cannot explain earns very little credit.** A smaller feature that you understand and explain well earns a lot.
 
@@ -31,6 +31,57 @@ This is solo work. You can talk with classmates, but you write your own code, an
 
 ---
 
+## What counts as a real feature
+
+Your project has to meet **all** of these rules.
+
+### 1. It is something of your own that you added
+
+New code that you wrote or adapted. Changing numbers is not enough on its own (see "You can change anything" below).
+
+### 2. It runs inside the game and changes how the game plays
+
+The feature has to happen **while the sub is diving**, in the running game, and it has to change what happens during the dive. For example, it can change the sub, the creatures, the water, the oxygen or power or hull, the controls, or the radio.
+
+These **do not count** as the feature:
+
+- A menu, title screen, or set of questions before the dive starts.
+- A report or screen that appears after the dive ends.
+- A separate window or popup, such as a `tkinter` window or a message box. These freeze the game, so do not use them.
+- A mini game that is not the dive.
+- Something that only changes how the game looks or reads, such as new colors, new wording, or a new readout that does nothing to the play.
+- Retuned numbers by themselves.
+
+A question before the dive or a report after it is fine as an **extra**, as long as the main feature changes the dive itself. If a player cannot tell within a minute of diving that your feature is there, it is not noticeable enough.
+
+### 3. It is a real amount of code
+
+Your new code should be **at least about 60 lines**. Count only lines of code that you wrote or changed. Blank lines, comments, and docstrings do not count. Lines you copy from somewhere else in the file without changing them do not count either, but lines you copy and then adapt do. Do not pad your project with extra lines to reach the number, and do not squeeze several statements onto one line to get under it. The line counts on the ideas below are rough guides for the size, and the 60 line minimum is a floor, not a target. A feature at the minimum has to be very well explained to earn full credit.
+
+### 4. It uses two different major ideas from this list
+
+Your new code has to use **at least two different** of the following. Each one has to be a real part of how your feature works. If you could delete it and the feature would work the same, it does not count.
+
+- **A class you wrote.** It has an `__init__` method and at least two other methods that the game uses.
+- **Inheritance.** A new subclass of an existing class (such as `Creature`) that overrides at least one method and calls the parent's version with `super()`.
+- **A list or tuple of several items that changes while you play.** Your code adds to it, removes from it, or loops over it as the dive goes on. A fixed list that you only read once does not count.
+- **A dictionary or a set.** Your code uses it to look things up, count things, or track what has happened.
+- **A file.** Your code reads a file or writes a file, and what is in the file affects the game or records something that happened during play.
+- **String work.** Your code builds or takes apart text with string methods, slicing, or formatting, using real game data such as a species name, a depth, or a score.
+- **Functions with parameters and return values.** At least two functions that you wrote, each taking parameters and returning a value that the game then uses.
+
+Loops, `if` statements, arithmetic, `input()`, and `print()` do not count as major ideas, because almost every program uses them.
+
+In your video, say which two ideas you used and show the lines where you used each one.
+
+### 5. It does not break the game
+
+The game still starts and runs, with your feature in it.
+
+A small idea done well is a great project. A big idea that you cannot explain is not.
+
+---
+
 ## You can change anything
 
 **You are allowed to edit anything: `main.py`, `engine.py`, and `radio.py`.** Add code wherever it belongs. You do not need to mark or label your changes. I will compare your files to the originals to see what you did.
@@ -40,7 +91,7 @@ That includes changing **constants and numbers**. If you like the game better wi
 Two things to remember:
 
 - **Changing numbers is allowed, but it is not the feature by itself.** The project needs something new that you added: new code that makes the game play differently. Retuning is how you make that new thing work well.
-- **Tell me about it in the video.** If you changed constants or edited `engine.py` or `radio.py`, explain what you changed and why. That counts as part of your work.
+- **Explain it in the video.** If you changed constants or edited `engine.py` or `radio.py`, explain what you changed and why. That counts as part of your work.
 
 If you edit `engine.py` or `radio.py`, **submit those files too**, along with `main.py`.
 
@@ -54,46 +105,31 @@ There is one condition: **whatever you reuse, you must understand it and be able
 
 ---
 
-## What counts as a real feature
-
-Your project needs all of these:
-
-- **Something of your own that you added.** New code that you wrote, not only changed numbers.
-- **Significant and noticeable.** It clearly changes how the game plays. A player should be able to tell within a minute that the game is different. There is **no strict requirement for the number of lines of code**. What matters is that the feature is significant and noticeable, not how long it is.
-- **Course ideas used for a reason.** Your new code should use at least two distinct major topics from the course, for example classes, inheritance, lists, dictionaries or sets, files, strings, or functions with parameters and return values. They need to be two different topics, not the same one twice. Use them because the feature needs them.
-- **It does not break the game.** The game still starts and runs, with your feature in it.
-
-A small idea done well is a great project. A big idea that you cannot explain is not.
-
----
-
 ## Ideas
 
-**These are general, random ideas to get you thinking about what is possible.** Many of them are fairly involved, and you do not need to build one exactly as described. A cut-down version of an idea, or a simpler idea of your own, is perfectly fine as long as it clearly changes how the game plays. Pick one, mix a few, or invent your own, and choose something you can actually accomplish. The line counts below are only rough guides, and there is no required number of lines. **A smaller idea that works, that you can see in the game, and that you explain well can earn full credit.**
+**These are general ideas to get you thinking about what is possible.** Many of them are fairly involved, and you do not need to build one exactly as described. You can cut an idea down, combine ideas, or invent your own, as long as your project still follows all of the rules above. In particular, every idea has to run during the dive and change how it plays, it has to reach the line minimum, and it has to use two major ideas. The sizes below are rough guides. Pick one that fits you, and remember that you will have to explain every line of it.
 
-### Smaller (about 30 to 50 lines)
+### Smaller (about 60 to 90 lines)
 
-- **Leviathan bite.** The Leviathan from Checkpoint 11 is only scary on the screen. Make it dangerous: when it gets close to the sub, it damages the hull, with a short cooldown between bites, a warning, and a radio message. You will probably want to make the deep water survivable first (see "You can change anything"). *Uses:* inheritance, decisions, timers.
-- **Bestiary screen.** Press `TAB` to show a panel listing every species in the field guide: its name, its points, the depths it lives at, and whether you have found it yet. *Uses:* dictionaries, loops, strings.
-- **Ocean current.** In one depth band, a current pushes the sub sideways, back and forth over time. Show a warning and an arrow on the dashboard. *Uses:* functions, math, decisions.
-- **Dive report.** When the dive ends, write a report to a text file: how deep you went, how long you lasted, which species you found, and a grade for the dive. *Uses:* files, strings, decisions, lists.
-- **New creature.** Write a new subclass of `Creature` with its own behavior, for example a squid that darts away when your light is on, or a fish that puffs up when the sub gets close. Add it to `make_creature`. *Uses:* inheritance, overriding.
-- **Collectibles.** Oxygen bubbles, power cells, or treasure drift through the water. Fly into one to collect it. *Uses:* classes, lists, distance math.
+- **Leviathan bite.** The Leviathan from Checkpoint 11 is only scary on the screen. Make it dangerous: when it gets close to the sub, it damages the hull, with a short cooldown between bites, a warning, and a radio message. You will probably want to make the deep water survivable first (see "You can change anything"). *Could use:* inheritance, a class, a list.
+- **Ocean current.** At several depths, a current pushes the sub sideways. Store the currents in a list, show a warning on the dashboard when you enter one, and make stronger currents push harder. *Could use:* a list of tuples, functions with return values.
+- **A creature that does something.** Write a new subclass of `Creature` that affects the sub, for example a jellyfish that drains power when you touch it, or a fish that steals oxygen and swims away. Add it to `make_creature`. *Could use:* inheritance, a class.
+- **Collectibles.** Oxygen bubbles, power cells, or treasure drift through the water. Fly into one to collect it. *Could use:* a class, a list.
 
-### Medium (about 50 to 100 lines)
+### Medium (about 90 to 150 lines)
 
-- **Upgrade shop.** Spend your guide value on upgrades: a stronger hull rating, a wider light, more oxygen, a longer-range sonar. Open the shop with `E`, move with `W` and `S`, and buy with `SPACE`. With a better hull you can survive long enough to meet the Leviathan. *Uses:* a dictionary of upgrades, functions, state that lasts between frames.
-- **Photo mode.** Press `SPACE` to photograph the nearest creature that is in your light. Rare species score more. Keep a photo log and show it on the screen. *Uses:* dictionaries, files, string formatting.
-- **Missions.** Give the pilot a list of random missions, such as "find a Gulper Eel", "reach 800 m", or "hold still for 10 seconds". Track progress, give a banner and points when one is done, and then give a new one. *Uses:* a list of dictionaries, functions, loops.
-- **Wrecks with stories.** Hide a few shipwrecks at set depths, stored in a list in `main.py`. Sonar finds them, and scanning one shows a short story about it. *Uses:* a list of dictionaries, a class, strings.
-- **Achievements.** A dictionary of achievements, each with a rule (reach 500 m, find three species, hold still for 20 seconds). Show a banner when one unlocks and remember them in a file. *Uses:* dictionaries, functions, files.
-- **Sonar noise.** Change the Leviathan so it hunts the sub's *noise* (moving fast) as well as its light. Holding still makes you safe. *Uses:* inheritance, decisions, comparing values over time.
+- **Upgrade shop.** Spend your guide value on upgrades: a stronger hull rating, a wider light, more oxygen, a longer range sonar. Open the shop with `E`, move with `W` and `S`, and buy with `SPACE`. With a better hull you can survive long enough to meet the Leviathan. *Could use:* a dictionary of upgrades, functions with return values.
+- **Photo mode.** Press `SPACE` to photograph the nearest creature that is in your light. Rare species score more, and a good photo refills a little oxygen. Keep a photo log in a file. *Could use:* a dictionary, a file, string formatting.
+- **Missions.** Give the pilot a list of random missions, such as "find a Gulper Eel", "reach 800 m", or "hold still for 10 seconds". Track progress, and when one is done, give a reward that changes the dive (more oxygen, a stronger light) and then give a new mission. *Could use:* a list of dictionaries, functions with return values.
+- **Wrecks with stories.** Hide a few shipwrecks at set depths. Sonar finds them, and scanning one gives you a repair or a bonus and shows a short story about it. *Could use:* a list of dictionaries, a class, strings.
+- **Achievements with perks.** A dictionary of achievements, each with a rule (reach 500 m, find three species, hold still for 20 seconds) and a perk that changes the game when you unlock it. Remember the unlocked ones in a file. *Could use:* a dictionary, a file, functions with return values.
+- **Sonar noise.** Change the Leviathan so it hunts the sub's noise (moving fast) as well as its light, so that holding still makes you safe. *Could use:* inheritance, a class.
 
-### Bigger (100 lines or more)
+### Bigger (150 lines or more)
 
-- **Decoy flare.** Press `E` to drop a flare that glows and slowly sinks. A Leviathan chases the nearest light, whether it is the sub or a flare, so a flare can pull it away from you. You have only a few flares. *Uses:* a new class, a list of objects, changing an existing method.
-- **Events.** Random events happen during a dive: a bloom of glowing plankton, a storm of marine snow, a school of fish. Each event has a timer and changes something in the game for a while. *Uses:* classes or functions, timers, lists.
-- **Your own idea.** If you have something else in mind, tell me your idea. If it is a good size, you can build it.
+- **Decoy flare.** Press `E` to drop a flare that glows and slowly sinks. A Leviathan chases the nearest light, whether it is the sub or a flare, so a flare can pull it away from you. You have only a few flares. *Could use:* a new class, a list of objects, inheritance.
+- **Events.** Random events happen during a dive: a bloom of glowing plankton, a storm of marine snow, a school of fish. Each event has a timer and changes something in the game for a while. *Could use:* classes, inheritance, a list.
+- **Your own idea.** If you have something else in mind, build it, as long as it follows the rules. You can send me a two-sentence description first if you want to check the size.
 
 ---
 
@@ -118,7 +154,7 @@ You do not need to memorize any of this. Look things up here when you need them.
 - `engine.world_x_to_screen(sub, x)` and `engine.world_y_to_screen(sub, depth)` turn a world position into a screen position. Every world object needs these to know where to draw.
 - `engine.play_tone(frequency, milliseconds)` plays a beep.
 
-**Keys:** `engine.key_down("E")` is `True` while the key is held. `engine.key_pressed("E")` is `True` only on the frame it is first pressed. Use `key_pressed` for things like "buy" or "drop a flare". The keys the game knows are `UP DOWN LEFT RIGHT SPACE W A S D L E TAB`. The arrow keys and `L` are already used. The others are free. If you want a key that is not on the list, you can add it to the `_KEYMAP` dictionary in `engine.py`, and then you will need to submit your `engine.py`.
+**Keys:** `engine.key_down("E")` is `True` while the key is held. `engine.key_pressed("E")` is `True` only on the frame it is first pressed. Use `key_pressed` for things like "buy" or "drop a flare". The keys the game knows are `W A S D F L E SPACE TAB UP DOWN LEFT RIGHT`. `W`, `A`, `S`, `D` and `F` are already used. The others are free. If you want a key that is not on the list, you can add it to the `_KEYMAP` dictionary in `engine.py`, and then you will need to submit your `engine.py`.
 
 **Time:** `engine.dt()` is the number of seconds since the last frame (a small number like `0.016`). `engine.now()` is the running time in seconds. Use these for timers and cooldowns.
 
@@ -136,29 +172,32 @@ You do not need to memorize any of this. Look things up here when you need them.
 
 ## The video
 
-The video is worth **half** of your grade, and it is the only way I can see that you understand your work. **I will not have time to ask you follow-up questions, so the video has to stand on its own.** If it does not make it clear that you understand your work and can explain it as if it is entirely your own, **you will lose points**, no matter how well the game works.
+The video is worth **half of your grade**, and it is the only way I can see that you understand your work. **I will not have time to ask you follow-up questions, so the video has to stand on its own.** If it does not make it clear that you understand your work and can explain it as if it is entirely your own, **you will lose points**, no matter how well the game works.
 
-The video should be **at least 5 minutes**, with your voice and a recording of your screen. **Every time given below is a minimum.** Longer is completely fine. Make the video as long as you need to make it abundantly clear that you know what you are talking about. A camera is optional.
+**You have to explain all of your code.** Go through every line that you wrote or changed, in order, and say what it does and why it is there. If your video ends and there is code you have not explained, the video was too short. Code that you do not explain earns no video credit.
+
+The video should be **at least 10 minutes**, with your voice and a recording of your screen. **Every time given below is a minimum.** Most projects will need more. Plan on about 5 to 10 seconds for each line of code, so a 70 line feature needs about 6 to 12 minutes for the walkthrough alone. Students who tried to get by with the shortest video were almost always missing something. Make the video as long as it takes to be abundantly clear that you know what you are talking about. A camera is optional.
 
 Plan these parts:
 
-1. **Introduction (at least 20 seconds).** Say your name, the name of your feature, and what it does in one sentence.
-2. **Demo (at least 1 minute).** Run the game and show the feature working. Before you do something, say what you expect to happen, then do it.
-3. **Code walkthrough (at least 2 minutes, and usually much more).** Open your code and scroll through **everything you added or changed**. For each new class, function, and loop, explain:
+1. **Introduction (at least 30 seconds).** Say your name, the name of your feature, and what it does in one sentence. Say which two major ideas from the list above you used.
+2. **Demo (at least 1 minute 30 seconds).** Run the game and show the feature working during a dive. Before you do something, say what you expect to happen, then do it.
+3. **Code walkthrough (at least 5 minutes, and usually much more).** Open your code and go through **every line you added or changed**. Do not skip the short or simple parts. For each class, function, loop, and decision, explain:
    - what it does, in plain words,
-   - how it works, line by line for the important lines,
+   - how it works, line by line,
    - **why** you wrote it that way (why a list and not a dictionary, why a class and not a function),
    - where it connects to the rest of the game (which existing function or class calls your code, and where).
 
-   Pick one moment in your feature and trace it with real numbers: "the sub is at depth 400, so this line gives..., then this happens...". If you changed constants or edited `engine.py` or `radio.py`, say what you changed and why.
-4. **Change something live (at least 1 minute).** Change one thing in your code **on camera**, such as a number, a condition, or what happens when something is true. Say what you think will happen, then run the game and show the result. The change has to alter how the feature behaves, not just a color or a word.
-5. **A problem you hit (at least 30 seconds).** Describe one thing that went wrong while you built it: an error message, a wrong result, a bug. Say how you figured out the cause and how you fixed it. If everything worked the first time, break something on purpose, show the error, and explain what it means.
+   Show the two major ideas by name when you reach them. Pick one moment in your feature and trace it with real numbers: "the sub is at depth 400, so this line gives..., then this happens...". If you changed constants or edited `engine.py` or `radio.py`, say what you changed and why.
+4. **Change something live (at least 1 minute 30 seconds).** Change one thing in your code **on camera**, such as a number, a condition, or what happens when something is true. Say what you think will happen, then run the game and show the result. The change has to alter how the feature behaves, not just a color or a word.
+5. **A problem you hit (at least 1 minute).** Describe one thing that went wrong while you built it: an error message, a wrong result, a bug. Say how you figured out the cause and how you fixed it. If everything worked the first time, break something on purpose, show the error, and explain what it means.
 6. **What you would add next (at least 30 seconds).** Say one thing you would add and which classes or functions you would use.
 
 **Tips for a good video:**
 
 - Talk about your own code. Do not read a script word for word.
 - Make the text on your screen big enough to read. Zoom the editor in. In Visual Studio Code on Windows, hold `Ctrl` and press `+` to make the text bigger, and hold `Ctrl` and press `-` to make it smaller.
+- Keep the code you are talking about on the screen the whole time you talk about it.
 - Slow down when you explain a hard part.
 - It is fine to stumble or start a sentence again. A clear explanation matters more than a polished one.
 - Record in one go, or in a few pieces, whichever is easier.
@@ -193,12 +232,12 @@ Submit these in the Canvas assignment:
 
 | Part | Points |
 |---|---|
-| **Significant and noticeable.** You added something of your own that clearly changes how the game plays. | 25 |
+| **Significant and noticeable.** You added something of your own that runs during the dive, clearly changes how the game plays, and is at least about 60 lines of real code. | 25 |
 | **It works.** It does what you say it does, and the game runs without crashing. | 15 |
-| **Course ideas.** Your new code uses at least two distinct major topics from the course for a reason, and it is more than retuned numbers. | 10 |
-| **Video: explaining the code.** You explain what each part does, how it works, and why, and you connect it to the rest of the game, in a way that makes it clear you understand your work and could have written it. | 30 |
+| **Course ideas.** Your new code uses at least two different major ideas from the list, and each one is a real part of the feature. | 10 |
+| **Video: explaining the code.** You explain every line you wrote or changed: what it does, how it works, and why, and you connect it to the rest of the game, in a way that makes it clear you understand your work and could have written it. | 30 |
 | **Video: live change and problem.** You change something on camera and predict the result, and you describe a real problem and how you solved it. | 15 |
-| **Video: delivery.** It is a real screen recording of at least 5 minutes, the audio is clear, the screen is readable, and it includes the demo. | 5 |
+| **Video: delivery.** It is a real screen recording of at least 10 minutes, the audio is clear, the screen is readable, and it includes the demo. | 5 |
 | **Total** | **100** |
 
 ---
@@ -222,7 +261,7 @@ What it does not do: it cannot tell whether your feature is noticeable, whether 
 - Build the smallest version first, and run the game after every few lines.
 - Read the error message from the bottom up. The last line says what went wrong, and the line above it says where.
 - Use `print` to see what a value is while the game runs.
-- If your feature is too big, cut it down to the part that works. A smaller feature that works is better than a big one that does not.
+- If your feature is too big, cut it down to the part that works. A smaller feature that works is better than a big one that does not, as long as it still follows the rules.
 - Ask early. Send me the error message and the few lines around it.
 
 ---

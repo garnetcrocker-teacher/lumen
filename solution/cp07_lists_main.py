@@ -137,7 +137,7 @@ def frame(sub, screen):
     handle_controls(sub)
 
 
-# ============ Checkpoint 6 (carried over) - reference versions =============
+# ============ Checkpoint 6 (carried over): reference versions =============
 def save_dive_log(pilot, depth, alive, path=DIVE_LOG_PATH):
     is_new = not os.path.exists(path)
     outcome = "SURVIVED" if alive else "LOST"
@@ -194,7 +194,7 @@ def save_best_dive(pilot, depth, alive, path=BEST_PATH):
 # ============ end Checkpoint 6 ============
 
 
-# ============ Checkpoint 5 (carried over) - reference versions =============
+# ============ Checkpoint 5 (carried over): reference versions =============
 def format_distance(meters):
     if meters < 1000:
         return f"{meters:.0f} m"
@@ -224,7 +224,7 @@ def draw_dashboard(screen, sub, alert):
         color = (90, 200, 150)
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=color)
-    engine.draw_hud_text("DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   A/D drift   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
     engine.draw_hud_text("DRIFTED: " + format_distance(sub.total_drift),
                          (engine.WIDTH - 16, engine.HEIGHT - 26), size=13,
@@ -235,24 +235,24 @@ def draw_dashboard(screen, sub, alert):
 
 
 def handle_controls(sub):
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_down("LEFT"):
+    if engine.key_down("A"):
         sub.moving_left = True
-    if engine.key_down("RIGHT"):
+    if engine.key_down("D"):
         sub.moving_right = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 # ============ end Checkpoint 5 ============
 
 
-# ============ Checkpoint 4 (carried over) - reference versions =============
+# ============ Checkpoint 4 (carried over): reference versions =============
 def read_valid_depth():
     depth = int(input("Target depth (m): "))
     while depth < 1 or depth > 6000:
-        print("Out of range - enter 1 to 6000.")
+        print("Out of range. Enter 1 to 6000.")
         depth = int(input("Target depth (m): "))
     return depth
 
@@ -294,7 +294,7 @@ def draw_sonar_rings(screen, sub):
 # ============ end Checkpoint 4 ============
 
 
-# ============ Checkpoint 3 (carried over) - reference versions =============
+# ============ Checkpoint 3 (carried over): reference versions =============
 def clamp_battery(battery_pct):
     if battery_pct > 100:
         return 100
@@ -333,18 +333,18 @@ def overall_alert(hull_label, oxygen_label):
 # ============ end Checkpoint 3 ============
 
 
-# ============ Checkpoint 2 (carried over) - reference version ==============
+# ============ Checkpoint 2 (carried over): reference version ==============
 if __name__ == "__main__":
     count, average, minimum, maximum = load_dive_stats()
 
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     if count > 0:
-        print(f"{count} dive(s) logged - best {maximum:.1f} m, "
+        print(f"{count} dive(s) logged, best {maximum:.1f} m, "
               f"average {average:.1f} m, shallowest {minimum:.1f} m.")
     else:
-        print("No dives logged yet - this will be the first.")
+        print("No dives logged yet. This will be the first.")
     print()
 
     pilot = input("Pilot name: ")

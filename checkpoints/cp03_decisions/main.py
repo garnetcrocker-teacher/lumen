@@ -1,22 +1,22 @@
 """
-LUMEN - Checkpoint 3
+LUMEN: Checkpoint 3
 Module 3: Decision Structures and Boolean Logic
 
     Run the game:      python main.py      (press ESC or close the window to quit)
     Check your work:    python check.py
 
-Your job this week is the FIVE functions in the YOUR CODE section below.
+Your job in this checkpoint is the FIVE functions in the YOUR CODE section below.
 
-frame() below your code is provided - the engine calls it every frame, nothing
+frame() below your code is provided. The engine calls it every frame, nothing
 to change there.
 
 Your Checkpoint 2 pre-dive intake is at the BOTTOM of this file, in the
 `if __name__ == "__main__":` block. A working reference version is filled in so
-the game runs. If you did Checkpoint 2, paste your own version in over it - this
+the game runs. If you did Checkpoint 2, paste your own version in over it. This
 is your game now. Either way, that section now also calls your new
-clamp_battery() function - see the comment down there.
+clamp_battery() function. See the comment down there.
 
-Controls once it runs:  DOWN = dive,  UP = rise,  L = toggle light
+Controls once it runs:  S = dive,  W = rise,  F = toggle light
 """
 
 import engine
@@ -29,7 +29,7 @@ def clamp_battery(battery_pct):
     """A battery gauge can't read more than 100%. If battery_pct is greater
     than 100, return 100 instead. Otherwise return battery_pct unchanged.
 
-    (There's a one-line way to do this with a function called min() - you'll
+    (There's a one-line way to do this with a function called min(). You'll
     meet it later in the course. For now, write it with a plain if statement.)
 
     Example:  clamp_battery(150) -> 100      clamp_battery(60) -> 60
@@ -79,7 +79,7 @@ def overall_alert(hull_label, oxygen_label):
         "WARNING"  otherwise, when hull_label is "CAUTION" OR oxygen_label is "LOW"
         "SAFE"     otherwise (both are fine)
 
-    Check for DANGER first - a CAUTION hull with CRITICAL oxygen must still
+    Check for DANGER first. A CAUTION hull with CRITICAL oxygen must still
     come out DANGER, not WARNING.
 
     Example:  overall_alert("OK", "GOOD")        -> "SAFE"
@@ -93,7 +93,7 @@ def overall_alert(hull_label, oxygen_label):
 
 def frame(sub, screen):
     """The engine calls this ~60 times a second. It already uses your five
-    functions - nothing to change here. (You'll learn to write functions like
+    functions. Nothing to change here. (You'll learn to write functions like
     this one in Module 5.)"""
     hull = hull_status(sub.depth, sub.rated_depth)
     oxy = oxygen_state(sub.oxygen)
@@ -112,20 +112,20 @@ def frame(sub, screen):
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=alert_color)
 
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 
-    engine.draw_hud_text("DOWN dive   UP rise   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
 
 
-# ============ YOUR CODE - CHECKPOINT 2 (carried over) ======================
+# ============ YOUR CODE: CHECKPOINT 2 (carried over) ======================
 #  Your pre-dive intake from Checkpoint 2. This is a working reference version
-#  so the game runs - replace it with your own Checkpoint 2 code if you have it.
+#  so the game runs. Replace it with your own Checkpoint 2 code if you have it.
 #  `if __name__ == "__main__":` just means "only run this when you play the game
 #  directly"; write the intake lines indented under it. More on it later.
 #
@@ -135,12 +135,12 @@ def frame(sub, screen):
 # ==========================================================================
 if __name__ == "__main__":
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     pilot = input("Pilot name: ")
     target_depth = int(input("Target depth (m): "))
     ballast_kg = float(input("Ballast (kg): "))
-    battery_pct = clamp_battery(float(input("Battery (%): ")))   # NEW this week
+    battery_pct = clamp_battery(float(input("Battery (%): ")))   # NEW in this checkpoint
     descent_seconds = target_depth / DESCENT_RATE
 
     print()

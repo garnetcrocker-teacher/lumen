@@ -1,26 +1,26 @@
 """
-LUMEN - Checkpoint 4
+LUMEN: Checkpoint 4
 Module 4: Repetition Structures
 
     Run the game:      python main.py      (press ESC or close the window to quit)
     Check your work:    python check.py
 
-Your job this week is the FOUR functions in the YOUR CODE section below:
+Your job in this checkpoint is the FOUR functions in the YOUR CODE section below:
 read_valid_depth, countdown_to_dive, draw_depth_ticks, draw_sonar_rings.
 
-frame() below your code is provided - nothing to change there.
+frame() below your code is provided. Nothing to change there.
 
 Checkpoints 2 and 3 are carried into the BOTTOM of this file:
   - Checkpoint 3's five functions (clamp_battery, hull_status, oxygen_state,
     can_descend, overall_alert) are reference versions, defined at the bottom.
   - Checkpoint 2's pre-dive intake is inside `if __name__ == "__main__":`,
     below that.
-Working reference versions are filled in so the game runs either way - if you
+Working reference versions are filled in so the game runs either way. If you
 did those checkpoints, paste your own versions in over them. (Keep the
 clamp_battery(...) wrapper on the battery line, and note that the target depth
-line now calls this week's read_valid_depth() instead of a plain int(input()).)
+line now calls this checkpoint's read_valid_depth() instead of a plain int(input()).)
 
-Controls once it runs:  DOWN = dive,  UP = rise,  L = toggle light
+Controls once it runs:  S = dive,  W = rise,  F = toggle light
 """
 
 import engine
@@ -35,7 +35,7 @@ TICK_STEP = 100               # draw a depth marker every this many meters
 TICK_MAX = 2000               # ... from 0 m down to this depth
 
 SONAR_RANGE_MAX = 480         # how far sonar reaches, in pixels, at full battery
-                               # (compare: the light only reaches 155 - sonar
+                               # (compare: the light only reaches 155, while sonar
                                # is your long-range sense, light is close-range detail)
 SWEEP_SECONDS = 16.0          # how long one ping takes to travel out to max range
 PULSE_COUNT = 4               # how many pulses are traveling outward at once
@@ -54,7 +54,7 @@ def read_valid_depth():
     """Ask the pilot 'Target depth (m): ' and read a whole number.
 
     If the number is less than 1 or greater than 6000, print
-        Out of range - enter 1 to 6000.
+        Out of range. Enter 1 to 6000.
     and ask again. Keep looping until the number is in range, then return it
     as an int.
 
@@ -64,7 +64,7 @@ def read_valid_depth():
 
 
 def countdown_to_dive(seconds):
-    """Count down out loud before the dive begins - a launch sequence, not
+    """Count down out loud before the dive begins: a launch sequence, not
     just a delay.
 
     From `seconds` down to 1, once per number:
@@ -85,7 +85,7 @@ def countdown_to_dive(seconds):
 
 def draw_depth_ticks(screen, sub):
     """Draw a depth marker every TICK_STEP meters, from 0 m up to and
-    including TICK_MAX, colored by how dangerous that depth is - reusing
+    including TICK_MAX, colored by how dangerous that depth is, reusing
     hull_status() from Checkpoint 3 (it's carried over at the bottom of this
     file).
 
@@ -104,7 +104,7 @@ def draw_depth_ticks(screen, sub):
 
 def draw_sonar_rings(screen, sub):
     """Sonar reaches much farther than your light, and it isn't a fixed
-    picture - a handful of pulses are always slowly traveling outward, then
+    picture. A handful of pulses are always slowly traveling outward, then
     resetting back to the sub and starting over, like a real active sonar
     ping. Range still depends on battery, same idea as the light:
     0 pixels at dead battery, SONAR_RANGE_MAX pixels at a full one.
@@ -114,12 +114,12 @@ def draw_sonar_rings(screen, sub):
     radius takes a few steps:
 
     1. How far into the game we are divided by how long each ping takes.
-       engine.now() / SWEEP_SECONDS - this only ever grows, from 0 increasing forever.
+       engine.now() / SWEEP_SECONDS only ever grows, from 0 increasing forever.
        Each whole number is one full ping finished.
 
     2. Turn that endless growth into a repeating 0-to-1 cycle so it represents the fraction
        of the current pulse. Taking the value (from step 1) modulo 1 (`% 1.0`) throws
-       away the whole-number part and keeps only what's left over - 2.3 % 1.0 is 0.3.
+       away the whole-number part and keeps only what's left over. For example, 2.3 % 1.0 is 0.3.
        That's the trick that makes a pulse restart at the sub every SWEEP_SECONDS
        instead of flying off past the edge of the screen forever.
 
@@ -130,7 +130,7 @@ def draw_sonar_rings(screen, sub):
        Now each pulse will have its own number for what percent of the radius it should be at.
 
     4. Turn that 0-to-1 "how far along" in this pulse percent number into an actual
-       pixel radius by multiplying it by SONAR_RANGE_MAX - this gives the pulse's true position.
+       pixel radius by multiplying it by SONAR_RANGE_MAX. This gives the pulse's true position.
 
     5. The pulse should only be active up to a certain range, as determined by our battery.
        To show this, we will only draw the pulse if that radius is within THIS FRAME's
@@ -148,7 +148,7 @@ def draw_sonar_rings(screen, sub):
 
 def frame(sub, screen):
     """The engine calls this ~60 times a second. It already uses your four
-    functions plus everything carried over from Checkpoint 3 - nothing to
+    functions plus everything carried over from Checkpoint 3. Nothing to
     change here."""
     draw_sonar_rings(screen, sub)
     draw_depth_ticks(screen, sub)
@@ -170,20 +170,20 @@ def frame(sub, screen):
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=alert_color)
 
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 
-    engine.draw_hud_text("DOWN dive   UP rise   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
 
 
-# ============ CHECKPOINT 3 (carried over) - reference versions =============
+# ============ CHECKPOINT 3 (carried over): reference versions =============
 #  Your five functions from Checkpoint 3. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clamp_battery(battery_pct):
@@ -225,18 +225,18 @@ def overall_alert(hull_label, oxygen_label):
 # ============ end Checkpoint 3 ==============================================
 
 
-# ============ CHECKPOINT 2 (carried over) - reference version ==============
+# ============ CHECKPOINT 2 (carried over): reference version ==============
 #  Your pre-dive intake from Checkpoint 2. Working reference version, so the
-#  game runs - replace it with your own if you have it.
-#  One change from Checkpoint 3: target_depth now goes through this week's
+#  game runs. Replace it with your own if you have it.
+#  One change from Checkpoint 3: target_depth now goes through this checkpoint's
 #  read_valid_depth() instead of a plain int(input(...)).
 # =============================================================================
 if __name__ == "__main__":
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     pilot = input("Pilot name: ")
-    target_depth = read_valid_depth()                                  # NEW this week
+    target_depth = read_valid_depth()                                  # NEW in this checkpoint
     ballast_kg = float(input("Ballast (kg): "))
     battery_pct = clamp_battery(float(input("Battery (%): ")))
     descent_seconds = target_depth / DESCENT_RATE
@@ -253,5 +253,5 @@ if __name__ == "__main__":
     # ============ end Checkpoint 2 ============
 
     print()
-    countdown_to_dive(DIVE_COUNTDOWN)                                   # NEW this week
+    countdown_to_dive(DIVE_COUNTDOWN)                                   # NEW in this checkpoint
     engine.run(frame)      # launch the dive with the plan you just entered

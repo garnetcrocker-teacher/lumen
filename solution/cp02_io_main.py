@@ -17,7 +17,7 @@ import engine
 DESCENT_RATE = 20.0
 
 print("=" * 40)
-print("        LUMEN  -  PRE-DIVE INTAKE")
+print("        LUMEN: PRE-DIVE INTAKE")
 print("=" * 40)
 
 # --- BEGIN YOUR CODE ---------------------------------------------------------

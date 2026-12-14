@@ -120,61 +120,61 @@ def main():
 
     try:
         sub = make_sub(ballast=40, power=100, hull=100)
-        call_controls(sub, down=("DOWN",))
-        check("handle_controls: DOWN held + can_descend True -> sub.descending True",
+        call_controls(sub, down=("S",))
+        check("handle_controls: S held + can_descend True -> sub.descending True",
               sub.descending is True, f"sub.descending = {sub.descending!r}")
     except Exception as exc:
-        check("handle_controls: DOWN + can_descend True", False, repr(exc))
+        check("handle_controls: S + can_descend True", False, repr(exc))
 
     try:
         sub = make_sub(power=0)
-        call_controls(sub, down=("DOWN",))
-        check("handle_controls: DOWN held but power is 0 -> sub.descending stays False",
+        call_controls(sub, down=("S",))
+        check("handle_controls: S held but power is 0 -> sub.descending stays False",
               sub.descending is False, f"sub.descending = {sub.descending!r}")
     except Exception as exc:
-        check("handle_controls: DOWN blocked by can_descend", False, repr(exc))
+        check("handle_controls: S blocked by can_descend", False, repr(exc))
 
     try:
         sub = make_sub()
-        call_controls(sub, down=("UP",))
-        check("handle_controls: UP held -> sub.ascending True",
+        call_controls(sub, down=("W",))
+        check("handle_controls: W held -> sub.ascending True",
               sub.ascending is True, f"sub.ascending = {sub.ascending!r}")
     except Exception as exc:
-        check("handle_controls: UP held", False, repr(exc))
+        check("handle_controls: W held", False, repr(exc))
 
     try:
         sub = make_sub()
-        call_controls(sub, down=("LEFT",))
-        check("handle_controls: LEFT held -> sub.moving_left True",
+        call_controls(sub, down=("A",))
+        check("handle_controls: A held -> sub.moving_left True",
               sub.moving_left is True, f"sub.moving_left = {sub.moving_left!r}")
     except Exception as exc:
-        check("handle_controls: LEFT held", False, repr(exc))
+        check("handle_controls: A held", False, repr(exc))
 
     try:
         sub = make_sub()
-        call_controls(sub, down=("RIGHT",))
-        check("handle_controls: RIGHT held -> sub.moving_right True",
+        call_controls(sub, down=("D",))
+        check("handle_controls: D held -> sub.moving_right True",
               sub.moving_right is True, f"sub.moving_right = {sub.moving_right!r}")
     except Exception as exc:
-        check("handle_controls: RIGHT held", False, repr(exc))
+        check("handle_controls: D held", False, repr(exc))
 
     try:
         sub = make_sub()
         sub.light_on = True
-        call_controls(sub, pressed=("L",))
-        check("handle_controls: L pressed -> light_on True becomes False",
+        call_controls(sub, pressed=("F",))
+        check("handle_controls: F pressed -> light_on True becomes False",
               sub.light_on is False, f"sub.light_on = {sub.light_on!r}")
     except Exception as exc:
-        check("handle_controls: L pressed (True -> False)", False, repr(exc))
+        check("handle_controls: F pressed (True -> False)", False, repr(exc))
 
     try:
         sub = make_sub()
         sub.light_on = False
-        call_controls(sub, pressed=("L",))
-        check("handle_controls: L pressed -> light_on False becomes True",
+        call_controls(sub, pressed=("F",))
+        check("handle_controls: F pressed -> light_on False becomes True",
               sub.light_on is True, f"sub.light_on = {sub.light_on!r}")
     except Exception as exc:
-        check("handle_controls: L pressed (False -> True)", False, repr(exc))
+        check("handle_controls: F pressed (False -> True)", False, repr(exc))
 
     try:
         sub = make_sub()
@@ -230,10 +230,10 @@ def main():
                            "color": expected_color, "anchor": "midtop"},
           f"got {status_line}")
 
-    hint_line = next((c for c in text_calls if c["text"].startswith("DOWN dive")), None)
+    hint_line = next((c for c in text_calls if c["text"].startswith("S dive")), None)
     check("draw_dashboard draws the controls-hint line",
           hint_line is not None
-          and hint_line["text"] == "DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit"
+          and hint_line["text"] == "S dive   W rise   A/D drift   F light   ESC quit"
           and hint_line["pos"] == (16, engine.HEIGHT - 26)
           and hint_line["size"] == 13
           and hint_line["color"] == (120, 140, 155),
@@ -284,7 +284,7 @@ def _report(score, total):
     if score == total:
         print("  All checks passed. Submit this output to Canvas.")
     else:
-        print("  Some checks failed - see the [FAIL] lines above.")
+        print("  Some checks failed. See the [FAIL] lines above.")
 
 
 if __name__ == "__main__":

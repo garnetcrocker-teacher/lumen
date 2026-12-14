@@ -1,5 +1,5 @@
 """
-LUMEN - Checkpoint 11
+LUMEN: Checkpoint 11
 Module 11: Inheritance
 
     Run the game:      python main.py      (press ESC or close the window to quit)
@@ -34,8 +34,8 @@ three, Checkpoint 5's four, Checkpoint 4's four, Checkpoint 3's five, and
 Checkpoint 2's intake inside `if __name__ == "__main__":`. If you did those
 checkpoints, paste your own versions in over them.
 
-Controls once it runs: DOWN dive, UP rise, LEFT/RIGHT drift sideways,
-L toggle light. Something deep down hunts a lit sub. Press L to hide.
+Controls once it runs: S dive, W rise, A/D drift sideways,
+F toggle light. Something deep down hunts a lit sub. Press F to hide.
 """
 
 import math
@@ -127,9 +127,9 @@ BANNER_SECONDS = 3.0             # how long each "NEW SPECIES" banner stays on s
 game = None                      # the Game object, made on the first frame
 
 # region Checkpoint 10 (carried over)
-# ============ CHECKPOINT 10 (carried over) - reference versions ============
+# ============ CHECKPOINT 10 (carried over): reference versions ============
 #  Your Creature and Sonar classes from Checkpoint 10. Working reference
-#  versions, so the game runs - replace them with your own if you have them.
+#  versions, so the game runs. Replace them with your own if you have them.
 #  They sit above this checkpoint's code because a subclass can only be written
 #  after the class it builds on.
 # =============================================================================
@@ -503,7 +503,7 @@ def frame(sub, screen):
     if hunter is not None:
         closeness = max(0.0, 1.0 - hunter_distance / HUNT_SIGHT_M)
         engine.draw_vignette((190, 30, 30), 40 + 140 * closeness)
-        engine.draw_hud_text("SOMETHING IS HUNTING YOUR LIGHT. PRESS L.", (engine.WIDTH // 2, 178),
+        engine.draw_hud_text("SOMETHING IS HUNTING YOUR LIGHT. PRESS F.", (engine.WIDTH // 2, 178),
                              size=13, anchor="midtop", color=BREACH_COLOR)
 
     found = scan_creatures(sub, game.creatures, game.discovered)
@@ -629,9 +629,9 @@ def frame(sub, screen):
 
 
 # region Checkpoint 9 (carried over)
-# ============ CHECKPOINT 9 (carried over) - reference versions =============
+# ============ CHECKPOINT 9 (carried over): reference versions =============
 #  Your seven functions from Checkpoint 9. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them. census and
+#  game runs. Replace any of them with your own if you have them. census and
 #  scan_creatures are rewritten in this checkpoint: they use creature.kind and
 #  creature.distance_to(sub) from your Creature class instead of tuples.
 # =============================================================================
@@ -698,9 +698,9 @@ def load_field_guide(path=GUIDE_PATH):
 
 
 # region Checkpoint 8 (carried over)
-# ============ CHECKPOINT 8 (carried over) - reference versions =============
+# ============ CHECKPOINT 8 (carried over): reference versions =============
 #  Your five functions from Checkpoint 8. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clean_name(raw):
@@ -759,9 +759,9 @@ def decode_transmission(message, shift):
 
 
 # region Checkpoint 6 (carried over)
-# ============ CHECKPOINT 6 (carried over) - reference versions =============
+# ============ CHECKPOINT 6 (carried over): reference versions =============
 #  Your three functions from Checkpoint 6. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def save_dive_log(pilot, depth, alive, path=DIVE_LOG_PATH):
@@ -823,9 +823,9 @@ def save_best_dive(pilot, depth, alive, path=BEST_PATH):
 
 
 # region Checkpoint 5 (carried over)
-# ============ CHECKPOINT 5 (carried over) - reference versions =============
+# ============ CHECKPOINT 5 (carried over): reference versions =============
 #  Your four functions from Checkpoint 5. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def format_distance(meters):
@@ -857,7 +857,7 @@ def draw_dashboard(screen, sub, alert):
         color = (90, 200, 150)
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=color)
-    engine.draw_hud_text("DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   A/D drift   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
     engine.draw_hud_text("DRIFTED: " + format_distance(sub.total_drift),
                          (engine.WIDTH - 16, engine.HEIGHT - 26), size=13,
@@ -868,15 +868,15 @@ def draw_dashboard(screen, sub, alert):
 
 
 def handle_controls(sub):
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_down("LEFT"):
+    if engine.key_down("A"):
         sub.moving_left = True
-    if engine.key_down("RIGHT"):
+    if engine.key_down("D"):
         sub.moving_right = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 
 # ============ end Checkpoint 5 ==============================================
@@ -884,15 +884,15 @@ def handle_controls(sub):
 
 
 # region Checkpoint 4 (carried over)
-# ============ CHECKPOINT 4 (carried over) - reference versions =============
+# ============ CHECKPOINT 4 (carried over): reference versions =============
 #  Your four functions from Checkpoint 4. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def read_valid_depth():
     depth = int(input("Target depth (m): "))
     while depth < 1 or depth > 6000:
-        print("Out of range - enter 1 to 6000.")
+        print("Out of range. Enter 1 to 6000.")
         depth = int(input("Target depth (m): "))
     return depth
 
@@ -937,9 +937,9 @@ def draw_sonar_rings(screen, sub):
 
 
 # region Checkpoint 3 (carried over)
-# ============ CHECKPOINT 3 (carried over) - reference versions =============
+# ============ CHECKPOINT 3 (carried over): reference versions =============
 #  Your five functions from Checkpoint 3. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clamp_battery(battery_pct):
@@ -982,21 +982,21 @@ def overall_alert(hull_label, oxygen_label):
 # endregion
 
 
-# ============ CHECKPOINT 2 (carried over) - reference version ==============
+# ============ CHECKPOINT 2 (carried over): reference version ==============
 #  Your pre-dive intake from Checkpoint 2. Working reference version, so the
-#  game runs - replace it with your own if you have it.
+#  game runs. Replace it with your own if you have it.
 # =============================================================================
 if __name__ == "__main__":
     count, average, minimum, maximum = load_dive_stats()
 
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     if count > 0:
-        print(f"{count} dive(s) logged - best {maximum:.1f} m, "
+        print(f"{count} dive(s) logged, best {maximum:.1f} m, "
               f"average {average:.1f} m, shallowest {minimum:.1f} m.")
     else:
-        print("No dives logged yet - this will be the first.")
+        print("No dives logged yet. This will be the first.")
     print()
 
     pilot = input("Pilot name: ")

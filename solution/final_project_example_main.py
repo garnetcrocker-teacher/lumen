@@ -1,9 +1,10 @@
 """
-INSTRUCTOR EXAMPLE - a mid-sized Final Project submission (Oxygen Bubbles).
-Do not ship this to students. It shows the size and style of a reasonable
-submission: one new class, two functions, and hooks in Game and frame().
+INSTRUCTOR EXAMPLE: a Final Project submission that just meets the bar (Oxygen Bubbles).
+Do not ship this to students. It shows the size and style of the smallest
+acceptable submission: two new classes (one is a subclass), two functions, a
+list that changes during play, and hooks in Game and frame(). About 63 lines.
 
-LUMEN - Final Project
+LUMEN: Final Project
 Add something of your own to the game
 
     Run the game:       python main.py      (press ESC or close the window to quit)
@@ -115,6 +116,8 @@ BUBBLE_PICKUP_M = 18.0           # fly this close to a bubble to collect it (met
 BUBBLE_OXYGEN = 12.0             # oxygen percent each bubble refills
 BUBBLE_RISE = 3.0                # how fast a bubble drifts upward (meters per second)
 BUBBLE_FAR_M = 400.0             # a bubble this far away is dropped (meters)
+BUBBLE_GOLD_OXYGEN = 30.0        # a golden bubble refills this much
+BUBBLE_GOLD_CHANCE = 0.2         # one new bubble in five is golden
 
 
 class Bubble:
@@ -123,6 +126,7 @@ class Bubble:
     def __init__(self, x, depth):
         self.x = x
         self.depth = depth
+        self.oxygen = BUBBLE_OXYGEN
 
     def update(self, seconds):
         self.depth -= BUBBLE_RISE * seconds
@@ -138,10 +142,29 @@ class Bubble:
         engine.draw_ring(screen, pos, 6, color=(120, 220, 240), width=1)
 
 
+class GoldenBubble(Bubble):
+    """A rare bubble that refills much more oxygen. It rises faster and glows brighter."""
+
+    def __init__(self, x, depth):
+        super().__init__(x, depth)
+        self.oxygen = BUBBLE_GOLD_OXYGEN
+
+    def update(self, seconds):
+        super().update(seconds)
+        self.depth -= BUBBLE_RISE * seconds      # a second push, so it rises twice as fast
+
+    def draw(self, screen, sub):
+        pos = (engine.world_x_to_screen(sub, self.x), engine.world_y_to_screen(sub, self.depth))
+        engine.draw_glow(screen, pos, 26, (22, 18, 4))
+        engine.draw_ring(screen, pos, 8, color=(250, 220, 90), width=2)
+
+
 def spawn_bubble(sub):
     side = random.choice((-1, 1))
     x = sub.x + side * random.uniform(60.0, 160.0)
     depth = max(20.0, sub.depth + random.uniform(-40.0, 80.0))
+    if random.random() < BUBBLE_GOLD_CHANCE:
+        return GoldenBubble(x, depth)
     return Bubble(x, depth)
 
 
@@ -153,9 +176,11 @@ def step_bubbles(game, sub, seconds):
     for bubble in game.bubbles:
         d = bubble.distance_to(sub)
         if d <= BUBBLE_PICKUP_M:
-            sub.oxygen = min(100.0, sub.oxygen + BUBBLE_OXYGEN)
+            sub.oxygen = min(100.0, sub.oxygen + bubble.oxygen)
             game.bubbles_collected += 1
-            game.add_banner("OXYGEN BUBBLE   +" + str(int(BUBBLE_OXYGEN)) + "%")
+            game.add_banner("OXYGEN BUBBLE   +" + str(int(bubble.oxygen)) + "%")
+            if isinstance(bubble, GoldenBubble):
+                radio.send_once("golden_bubble", "SURFACE", "A GOLDEN BUBBLE. THAT IS A LOT OF AIR. KEEP LOOKING.")
         elif d <= BUBBLE_FAR_M and bubble.depth > 5.0:
             keepers.append(bubble)
     game.bubbles = keepers
@@ -163,7 +188,7 @@ def step_bubbles(game, sub, seconds):
         game.bubbles.append(spawn_bubble(sub))
 
 # region Creature and Sonar (Checkpoint 10)
-# ============ CHECKPOINT 10 - reference versions ===========================
+# ============ CHECKPOINT 10: reference versions ===========================
 #  The Creature and Sonar classes from Checkpoint 10. They sit above the
 #  subclasses below because a subclass can only be written after the class it
 #  builds on. Edit anything here if your feature needs it.
@@ -225,7 +250,7 @@ class Sonar:
 
 
 # region Special creatures (Checkpoint 11)
-# ============ CHECKPOINT 11 - reference versions ===========================
+# ============ CHECKPOINT 11: reference versions ===========================
 #  Jellyfish, Anglerfish, Leviathan, make_creature, and spawn_creatures.
 #  A new kind of creature is a good feature: write a subclass of Creature and
 #  add it to make_creature.
@@ -500,7 +525,7 @@ def frame(sub, screen):
     if hunter is not None:
         closeness = max(0.0, 1.0 - hunter_distance / HUNT_SIGHT_M)
         engine.draw_vignette((190, 30, 30), 40 + 140 * closeness)
-        engine.draw_hud_text("SOMETHING IS HUNTING YOUR LIGHT. PRESS L.", (engine.WIDTH // 2, 178),
+        engine.draw_hud_text("SOMETHING IS HUNTING YOUR LIGHT. PRESS F.", (engine.WIDTH // 2, 178),
                              size=13, anchor="midtop", color=BREACH_COLOR)
 
     found = scan_creatures(sub, game.creatures, game.discovered)
@@ -626,9 +651,9 @@ def frame(sub, screen):
 
 
 # region Checkpoint 9 (carried over)
-# ============ CHECKPOINT 9 (carried over) - reference versions =============
+# ============ CHECKPOINT 9 (carried over): reference versions =============
 #  Your seven functions from Checkpoint 9. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them. census and
+#  game runs. Replace any of them with your own if you have them. census and
 #  scan_creatures are rewritten in this checkpoint: they use creature.kind and
 #  creature.distance_to(sub) from your Creature class instead of tuples.
 # =============================================================================
@@ -695,9 +720,9 @@ def load_field_guide(path=GUIDE_PATH):
 
 
 # region Checkpoint 8 (carried over)
-# ============ CHECKPOINT 8 (carried over) - reference versions =============
+# ============ CHECKPOINT 8 (carried over): reference versions =============
 #  Your five functions from Checkpoint 8. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clean_name(raw):
@@ -756,9 +781,9 @@ def decode_transmission(message, shift):
 
 
 # region Checkpoint 6 (carried over)
-# ============ CHECKPOINT 6 (carried over) - reference versions =============
+# ============ CHECKPOINT 6 (carried over): reference versions =============
 #  Your three functions from Checkpoint 6. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def save_dive_log(pilot, depth, alive, path=DIVE_LOG_PATH):
@@ -820,9 +845,9 @@ def save_best_dive(pilot, depth, alive, path=BEST_PATH):
 
 
 # region Checkpoint 5 (carried over)
-# ============ CHECKPOINT 5 (carried over) - reference versions =============
+# ============ CHECKPOINT 5 (carried over): reference versions =============
 #  Your four functions from Checkpoint 5. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def format_distance(meters):
@@ -854,7 +879,7 @@ def draw_dashboard(screen, sub, alert):
         color = (90, 200, 150)
     engine.draw_hud_text(f"STATUS: {alert}", (engine.WIDTH // 2, 66), size=14,
                          anchor="midtop", color=color)
-    engine.draw_hud_text("DOWN dive   UP rise   LEFT/RIGHT drift   L light   ESC quit",
+    engine.draw_hud_text("S dive   W rise   A/D drift   F light   ESC quit",
                          (16, engine.HEIGHT - 26), size=13, color=(120, 140, 155))
     engine.draw_hud_text("DRIFTED: " + format_distance(sub.total_drift),
                          (engine.WIDTH - 16, engine.HEIGHT - 26), size=13,
@@ -865,15 +890,15 @@ def draw_dashboard(screen, sub, alert):
 
 
 def handle_controls(sub):
-    if engine.key_down("DOWN") and can_descend(sub.ballast, sub.power, sub.hull):
+    if engine.key_down("S") and can_descend(sub.ballast, sub.power, sub.hull):
         sub.descending = True
-    if engine.key_down("UP"):
+    if engine.key_down("W"):
         sub.ascending = True
-    if engine.key_down("LEFT"):
+    if engine.key_down("A"):
         sub.moving_left = True
-    if engine.key_down("RIGHT"):
+    if engine.key_down("D"):
         sub.moving_right = True
-    if engine.key_pressed("L"):
+    if engine.key_pressed("F"):
         sub.light_on = not sub.light_on
 
 # ============ end Checkpoint 5 ==============================================
@@ -881,15 +906,15 @@ def handle_controls(sub):
 
 
 # region Checkpoint 4 (carried over)
-# ============ CHECKPOINT 4 (carried over) - reference versions =============
+# ============ CHECKPOINT 4 (carried over): reference versions =============
 #  Your four functions from Checkpoint 4. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def read_valid_depth():
     depth = int(input("Target depth (m): "))
     while depth < 1 or depth > 6000:
-        print("Out of range - enter 1 to 6000.")
+        print("Out of range. Enter 1 to 6000.")
         depth = int(input("Target depth (m): "))
     return depth
 
@@ -934,9 +959,9 @@ def draw_sonar_rings(screen, sub):
 
 
 # region Checkpoint 3 (carried over)
-# ============ CHECKPOINT 3 (carried over) - reference versions =============
+# ============ CHECKPOINT 3 (carried over): reference versions =============
 #  Your five functions from Checkpoint 3. Working reference versions, so the
-#  game runs - replace any of them with your own if you have them.
+#  game runs. Replace any of them with your own if you have them.
 # =============================================================================
 
 def clamp_battery(battery_pct):
@@ -979,21 +1004,21 @@ def overall_alert(hull_label, oxygen_label):
 # endregion
 
 
-# ============ CHECKPOINT 2 (carried over) - reference version ==============
+# ============ CHECKPOINT 2 (carried over): reference version ==============
 #  Your pre-dive intake from Checkpoint 2. Working reference version, so the
-#  game runs - replace it with your own if you have it.
+#  game runs. Replace it with your own if you have it.
 # =============================================================================
 if __name__ == "__main__":
     count, average, minimum, maximum = load_dive_stats()
 
     print("=" * 40)
-    print("        LUMEN  -  PRE-DIVE INTAKE")
+    print("        LUMEN: PRE-DIVE INTAKE")
     print("=" * 40)
     if count > 0:
-        print(f"{count} dive(s) logged - best {maximum:.1f} m, "
+        print(f"{count} dive(s) logged, best {maximum:.1f} m, "
               f"average {average:.1f} m, shallowest {minimum:.1f} m.")
     else:
-        print("No dives logged yet - this will be the first.")
+        print("No dives logged yet. This will be the first.")
     print()
 
     pilot = input("Pilot name: ")

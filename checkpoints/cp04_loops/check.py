@@ -50,7 +50,7 @@ def call_valid_depth(student, answers):
 
 
 def _expected_status(depth_m, rated_m):
-    """Independent copy of the Checkpoint 3 rule - doesn't rely on the
+    """Independent copy of the Checkpoint 3 rule. It doesn't rely on the
     student's own (possibly broken) carried-over hull_status()."""
     if depth_m < rated_m:
         return "OK"
@@ -181,7 +181,7 @@ def main():
           f"first few colors: {got_colors[:3]} (did you pass color to draw_tick?)")
 
     # --- draw_sonar_rings ------------------------------------------------------
-    # Independent copy of the expected formula - freezes engine.now() to a known
+    # Independent copy of the expected formula. It freezes engine.now() to a known
     # value so the animation is fully deterministic for testing.
     SONAR_RANGE_MAX = 480
     SWEEP_SECONDS = 16.0
@@ -189,7 +189,7 @@ def main():
 
     def expected_radii(power, t):
         """Only the pulses currently within battery-scaled range are
-        visible - a pulse still travels at a constant speed (radius =
+        visible. A pulse still travels at a constant speed (radius =
         fraction * SONAR_RANGE_MAX) no matter the battery, it just isn't
         drawn once it's traveled past what this frame's battery can detect."""
         sonar_range = power * (SONAR_RANGE_MAX / 100)
@@ -255,7 +255,7 @@ def _report(score, total):
     if score == total:
         print("  All checks passed. Submit this output to Canvas.")
     else:
-        print("  Some checks failed - see the [FAIL] lines above.")
+        print("  Some checks failed. See the [FAIL] lines above.")
 
 
 if __name__ == "__main__":

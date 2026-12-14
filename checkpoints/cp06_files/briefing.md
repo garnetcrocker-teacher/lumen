@@ -1,4 +1,4 @@
-# Checkpoint 6 - The Dive Log
+# Checkpoint 6: The Dive Log
 
 **Module 6: Files & Exceptions**
 **Concepts:** opening/writing/reading files, append vs. write mode, `try`/`except`, checking whether a file exists, returning multiple values from a function
@@ -7,8 +7,8 @@
 
 ## The story so far
 
-Every dive up to now has vanished the moment you close the window. This
-week the game keeps two files that survive between runs.
+Every dive up to now has vanished the moment you close the window. In this
+checkpoint the game keeps two files that survive between runs.
 
 - `dive_log.csv` grows by one line every dive: a running history of
   everything that's happened, oldest to newest.
@@ -29,7 +29,7 @@ average depth, your shallowest, and your deepest. Neither file exists
 the first time anyone runs the game, so reading them has to survive
 that without crashing.
 
-The `def` lines are given again this week, same as Checkpoint 4. The
+The `def` lines are given again in this checkpoint, same as Checkpoint 4. The
 exercise is what goes inside them.
 
 ---
@@ -42,13 +42,13 @@ line.
 
 > Below your code: `frame()` is provided, unchanged from Checkpoint 5,
 > then a **Checkpoint 5 (carried over)** section with reference versions
-> of last week's four functions, then **Checkpoint 4**, **Checkpoint 3**,
+> of the last checkpoint's four functions, then **Checkpoint 4**, **Checkpoint 3**,
 > and **Checkpoint 2 (carried over)** the same way. If you did those
 > checkpoints, paste your own versions in over the references.
 >
 > **Keep the new lines in the Checkpoint 2 section.** The Checkpoint 2
-> intake at the bottom of `main.py` has three pieces that are new this
-> week and not part of your Checkpoint 2 code. Each is marked `NEW IN
+> intake at the bottom of `main.py` has three pieces that are new in this
+> checkpoint and not part of your Checkpoint 2 code. Each is marked `NEW IN
 > CHECKPOINT 6`:
 >
 > - `load_dive_stats()` is called at the top, before the banner.
@@ -61,7 +61,7 @@ line.
 > three pieces back in. If you drop them, the game still runs but no
 > dives are ever logged. You don't need to write them yourself.
 
-### 1. `save_dive_log(pilot, depth, alive, path=DIVE_LOG_PATH)` - void
+### 1. `save_dive_log(pilot, depth, alive, path=DIVE_LOG_PATH)`: void
 
 Appends one line to the CSV file at `path`, recording this dive: the
 pilot's name, the final depth reached, and the outcome (`"SURVIVED"` if
@@ -77,7 +77,7 @@ what would create it.
 Open the file in append mode (`"a"`) so every call adds a line without
 erasing what's already there.
 
-### 2. `load_dive_stats(path=DIVE_LOG_PATH)` - returns four numbers
+### 2. `load_dive_stats(path=DIVE_LOG_PATH)`: returns four numbers
 
 Reads the whole log and returns `(count, average, minimum, maximum)`:
 how many dives have been logged, their average depth, the shallowest,
@@ -105,7 +105,7 @@ The first time this runs, the file won't exist yet. Wrap the open in
 the `except` block. A fresh install with nothing logged yet isn't a
 bug, it's the expected starting state.
 
-### 3. `save_best_dive(pilot, depth, alive, path=BEST_PATH)` - void
+### 3. `save_best_dive(pilot, depth, alive, path=BEST_PATH)`: void
 
 Tracks the deepest dive ever survived, in a file separate from the
 growing log. `path` holds at most two lines, for whichever dive
@@ -189,7 +189,7 @@ uses.
   the same way on the other end: `count, average, minimum, maximum =
   load_dive_stats()`.
 
-## If you're stuck / joining late
+## If you are stuck or joining late
 
 The carried-over sections at the bottom of `main.py` already have
 working versions of Checkpoints 2 through 5, so you don't need those

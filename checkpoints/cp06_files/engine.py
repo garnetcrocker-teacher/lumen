@@ -15,7 +15,7 @@ import os
 import json
 import random
 
-ENGINE_VERSION = "1.2"
+ENGINE_VERSION = "1.3"
 
 # ---------------------------------------------------------------------------
 # Headless mode.  check.py sets LUMEN_HEADLESS=1 so the autograder can import
@@ -208,7 +208,7 @@ _KEYMAP = {
     "UP": pygame.K_UP, "DOWN": pygame.K_DOWN, "LEFT": pygame.K_LEFT,
     "RIGHT": pygame.K_RIGHT, "SPACE": pygame.K_SPACE,
     "W": pygame.K_w, "A": pygame.K_a, "S": pygame.K_s, "D": pygame.K_d,
-    "L": pygame.K_l, "E": pygame.K_e, "TAB": pygame.K_TAB,
+    "F": pygame.K_f, "L": pygame.K_l, "E": pygame.K_e, "TAB": pygame.K_TAB,
 }
 _held = set()
 _pressed = set()
@@ -216,7 +216,7 @@ _pressed = set()
 
 def key_down(name):
     """True for as long as the named key is held down.
-    Names: UP DOWN LEFT RIGHT SPACE W A S D L E TAB"""
+    Names: W A S D F L E SPACE TAB UP DOWN LEFT RIGHT"""
     return _KEYMAP.get(name.upper()) in _held
 
 
@@ -250,7 +250,7 @@ def draw_text(surface, text, pos, size=18, color=(198, 216, 232), anchor="toplef
 
 
 def draw_glow(surface, pos, radius, color):
-    """A soft additive glow - the look of everything alive down here."""
+    """A soft additive glow, the look of everything alive down here."""
     x, y = int(pos[0]), int(pos[1])
     radius = max(2, int(radius))
     layers = 6
@@ -612,7 +612,7 @@ def _draw_base_hud(screen, sub):
     draw_text(screen, depth_zone_name(sub.depth), (16, 112), size=13, color=(120, 140, 155))
 
     if sub.depth >= sub.target_depth:
-        draw_text(screen, f"TARGET {int(sub.target_depth)} m  -  REACHED",
+        draw_text(screen, f"TARGET {int(sub.target_depth)} m: REACHED",
                   (16, 130), size=13, color=(90, 210, 150))
     else:
         draw_text(screen, f"TARGET {int(sub.target_depth)} m  "
@@ -727,7 +727,7 @@ def show_briefing(pilot, target_depth, ballast_kg, battery_pct):
         return
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption(f"LUMEN - pre-dive briefing   [engine {ENGINE_VERSION}]")
+    pygame.display.set_caption(f"LUMEN: pre-dive briefing   [engine {ENGINE_VERSION}]")
     clock = pygame.time.Clock()
     lines = [
         ("PRE-DIVE BRIEFING", 30, (220, 235, 245)),
@@ -753,7 +753,7 @@ def show_briefing(pilot, target_depth, ballast_kg, battery_pct):
     pygame.quit()
 
 
-def run(frame_fn, setup_fn=None, title="LUMEN - a descent"):
+def run(frame_fn, setup_fn=None, title="LUMEN: a descent"):
     """Open the game window and run the loop.  Every frame the engine draws the
     ocean, then calls YOUR frame_fn(sub, screen), then draws the sub, the
     darkness and the base HUD.  Anything you draw with draw_hud_text (or via
@@ -795,7 +795,7 @@ def run(frame_fn, setup_fn=None, title="LUMEN - a descent"):
         if not sub.alive:
             reason = "OXYGEN DEPLETED" if sub.oxygen <= 0 else "HULL BREACH"
             draw_banner(screen, "LOST WITH ALL HANDS",
-                        f"{str(sub.pilot).upper()}  -  {reason}")
+                        f"{str(sub.pilot).upper()}: {reason}")
 
         pygame.display.flip()
 
@@ -806,13 +806,13 @@ def run(frame_fn, setup_fn=None, title="LUMEN - a descent"):
 # A no-argument fallback so `python engine.py` shows something rather than nothing.
 if __name__ == "__main__":
     def _demo(sub, screen):
-        if key_down("DOWN"):
+        if key_down("S"):
             sub.descending = True
-        if key_down("UP"):
+        if key_down("W"):
             sub.ascending = True
-        if key_pressed("L"):
+        if key_pressed("F"):
             sub.light_on = not sub.light_on
         draw_hull_status(screen, "OK" if sub.depth < sub.rated_depth else "BREACH")
-        draw_hud_text("engine self-test  -  DOWN/UP dive, L light, ESC quit",
+        draw_hud_text("engine self-test: S dive, W rise, F light, ESC quit",
                       (16, HEIGHT - 28), size=13, color=(120, 140, 155))
     run(_demo, title="LUMEN engine self-test")

@@ -48,8 +48,8 @@ def play(student, engine, pygame):
             drift = "RIGHT" if (i // 90) % 2 == 0 else "LEFT"
             if drift in engine._KEYMAP:
                 engine._held.add(engine._KEYMAP[drift])
-            if "DOWN" in engine._KEYMAP and i % 60 < 20:
-                engine._held.add(engine._KEYMAP["DOWN"])
+            if "S" in engine._KEYMAP and i % 60 < 20:
+                engine._held.add(engine._KEYMAP["S"])
             sub.oxygen = max(sub.oxygen, 40.0)
             sub.power = max(sub.power, 40.0)
             try:
