@@ -172,7 +172,7 @@ You do not need to memorize any of this. Look things up here when you need them.
 
 ## The video
 
-The video is worth **half of your grade**, and it is the only way I can see that you understand your work. **I will not have time to ask you follow-up questions, so the video has to stand on its own.** If it does not make it clear that you understand your work and can explain it as if it is entirely your own, **you will lose points**, no matter how well the game works.
+The video is worth **half of your grade**, and it is the main way I can see that you understand your work. **The video has to stand on its own, and it has to make it clear that the work is your own.** If it does not show that you understand your code and can explain it as if you wrote every line, **you will lose points, and you may receive a 0 for the project**, no matter how well the game works.
 
 **You have to explain all of your code.** Go through every line that you wrote or changed, in order, and say what it does and why it is there. If your video ends and there is code you have not explained, the video was too short. Code that you do not explain earns no video credit.
 
@@ -214,7 +214,11 @@ You are welcome, and even encouraged, to talk with your classmates: share ideas,
 
 You can also use your book, the lectures, the checkpoints, and internet searches to look things up and learn how something in Python works. The code you write is still yours: you can reuse and adapt code you were given (see "You can reuse what you already have"), but do not blindly paste in code you found online. If anything helped you with a specific part of your project, such as a classmate, a tutor, or a website that gave you an idea or showed you a technique, say so in the video: what it was, what it helped with, and what you learned from it. Then explain that part in your own words.
 
-Whatever the source of an idea, you must be able to explain every line of your feature as if you wrote it, because you did. If you cannot, you cannot earn the video points for that part. Remember that I will not have time to ask follow-up questions. The video has to do all of the explaining.
+Whatever the source of an idea, you must be able to explain every line of your feature as if you wrote it, because you did. If you cannot, you cannot earn the video points for that part. Do not count on follow-up questions. The video has to do all of the explaining.
+
+### You may be asked to explain it live
+
+**I may ask any student to meet with me, in person or over Zoom, to explain their project.** I would ask you to open your code, walk through parts of it, answer questions about how and why it works, and sometimes make a small change on the spot. This can happen to anyone, whether or not anything seems wrong. If you cannot explain your own code in the meeting, or your explanation does not match your video, **you may receive a 0 for the project.**
 
 ---
 
